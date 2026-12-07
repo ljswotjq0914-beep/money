@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -274,23 +275,23 @@
         <pre id="scriptCodeBox" class="bg-slate-900 text-emerald-300 text-[11px] leading-relaxed p-3.5 rounded-2xl overflow-x-auto max-h-52 font-mono select-all">function doGet(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName('📱 모바일 요약');
-  if (!sheet) {
-    return ContentService.createTextOutput(JSON.stringify({
-      status: 'error',
-      message: '📱 모바일 요약 시트를 찾을 수 없습니다.'
-    })).setMimeType(ContentService.MimeType.JSON);
-  }
-
-  // 모바일 요약 시트의 모든 표시값(getDisplayValues)과 실제값(getValues)을 한 번에 읽어옴
-  const displayVals = sheet.getDataRange().getDisplayValues();
-  const rawVals = sheet.getDataRange().getValues();
-
-  // 라벨 텍스트로 행을 자동 탐색하는 헬퍼 함수 (셀 위치가 조금 바뀌어도 정확히 찾음)
-  function findRowByLabel(keyword) {
-    for (let r = 0; r &lt; displayVals.length; r++) {
-      for (let c = 0; c &lt; displayVals[r].length; c++) {
-        if (String(displayVals[r][c]).indexOf(keyword) !== -1) {
-          return { r: r, c: c, disp: displayVals[r], raw: rawVals[r] };
+  // 라벨 텍스트로 행을 자동 탐색하고 바로 오른쪽(또는 C열) 숫자값을 읽어오는 헬퍼 함수
+  function findValueByLabels(keywords) {
+    for (let k = 0; k &lt; keywords.length; k++) {
+      const kw = keywords[k];
+      for (let r = 0; r &lt; displayVals.length; r++) {
+        for (let c = 0; c &lt; displayVals[r].length; c++) {
+          if (String(displayVals[r][c]).indexOf(kw) !== -1) {
+            // 라벨 바로 오른쪽 셀(c+1)에 숫자가 있으면 우선 사용, 없으면 C열(index 2) 사용
+            const rightRaw = rawVals[r][c + 1];
+            const val = (typeof rightRaw === 'number') ? rightRaw : toNum(rawVals[r][2]);
+            return {
+              val: val,
+              dispRight: String(displayVals[r][c + 1] || ''),
+              dispC: String(displayVals[r][2] || ''),
+              dispD: String(displayVals[r][3] || '')
+            };
+          }
         }
       }
     }
@@ -306,31 +307,31 @@
   // 1. 기준 년월 (C3)
   const targetMonth = displayVals[2] &amp;&amp; displayVals[2][2] ? displayVals[2][2] : '2026년 12월';
 
-  // 2. 핵심 수지 요약 탐색
-  const incRow = findRowByLabel('총 수입');
-  const expRow = findRowByLabel('총 지출');
-  const savRow = findRowByLabel('총 저축');
-  const netRow = findRowByLabel('순 여유') || findRowByLabel('잔여 예산');
+  // 2. 핵심 수지 요약 탐색 (총 수입, 총 지출, 당월 저축·투자, 순 여유)
+  const incObj = findValueByLabels(['총 수입']);
+  const expObj = findValueByLabels(['총 지출']);
+  const savObj = findValueByLabels(['총 저축', '당월 저축', '저축·투자 합계', '저축액', '저축 합계']);
+  const netObj = findValueByLabels(['순 여유', '잔여 예산']);
 
   // 3. 오늘의 소비 페이스 탐색
-  const budgetRow = findRowByLabel('목표 예산');
-  const varSpentRow = findRowByLabel('변동지출 누적');
-  const remDaysRow = findRowByLabel('남은 일수');
-  const dailyLimitRow = findRowByLabel('하루 권장');
-  const paceStatusRow = findRowByLabel('소비 속도');
+  const budgetObj = findValueByLabels(['목표 예산']);
+  const varSpentObj = findValueByLabels(['변동지출 누적']);
+  const remDaysObj = findValueByLabels(['남은 일수']);
+  const dailyLimitObj = findValueByLabels(['하루 권장']);
+  const paceStatusObj = findValueByLabels(['소비 속도']);
 
   // 4. 카드 실적 트래커 탐색
-  const samsungRow = findRowByLabel('삼성카드');
-  const wooriRow = findRowByLabel('DA@카드');
+  const samsungObj = findValueByLabels(['삼성카드']);
+  const wooriObj = findValueByLabels(['DA@카드']);
 
   // 5. 순자산 현황 탐색
-  const nwRow = findRowByLabel('현재 순자산') || findRowByLabel('순자산 (Net');
-  const assetRow = findRowByLabel('총 자산');
-  const liabRow = findRowByLabel('총 부채');
+  const nwObj = findValueByLabels(['현재 순자산', '순자산 (Net', '순자산']);
+  const assetObj = findValueByLabels(['총 자산']);
+  const liabObj = findValueByLabels(['총 부채']);
 
   // 6. 선저축 비율 탐색
-  const srPctRow = findRowByLabel('실제 선저축') || findRowByLabel('현재 저축률');
-  const srTargetRow = findRowByLabel('목표 선저축') || findRowByLabel('목표 비율');
+  const srPctObj = findValueByLabels(['실제 선저축', '현재 저축률', '선저축률']);
+  const srTargetObj = findValueByLabels(['목표 선저축', '목표 비율']);
 
   // 7. 카테고리별 지출 표 탐색 (식비, 주거/통신, 문화/여가 등)
   const categories = [];
@@ -351,41 +352,41 @@
     updatedAt: Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss'),
     targetMonth: targetMonth,
     summary: {
-      income: incRow ? toNum(incRow.raw[2]) : 0,
-      expense: expRow ? toNum(expRow.raw[2]) : 0,
-      savings: savRow ? toNum(savRow.raw[2]) : 0,
-      netFlow: netRow ? toNum(netRow.raw[2]) : 0
+      income: incObj ? incObj.val : 0,
+      expense: expObj ? expObj.val : 0,
+      savings: savObj ? savObj.val : 0,
+      netFlow: netObj ? netObj.val : 0
     },
     pace: {
-      budget: budgetRow ? toNum(budgetRow.raw[2]) : 800000,
-      varSpent: varSpentRow ? toNum(varSpentRow.raw[2]) : 0,
-      varRateText: varSpentRow ? String(varSpentRow.disp[3] || '') : '',
-      remDaysText: remDaysRow ? String(remDaysRow.disp[2] || '') : '',
-      dailyLimit: dailyLimitRow ? toNum(dailyLimitRow.raw[2]) : 0,
-      statusText: paceStatusRow ? String(paceStatusRow.disp[2] || '') : ''
+      budget: budgetObj ? budgetObj.val : 800000,
+      varSpent: varSpentObj ? varSpentObj.val : 0,
+      varRateText: varSpentObj ? varSpentObj.dispD : '',
+      remDaysText: remDaysObj ? remDaysObj.dispC : '',
+      dailyLimit: dailyLimitObj ? dailyLimitObj.val : 0,
+      statusText: paceStatusObj ? paceStatusObj.dispC : ''
     },
     cards: [
       {
         name: '삼성카드 taptap S',
-        spent: samsungRow ? toNum(samsungRow.raw[2]) : 0,
-        status: samsungRow ? String(samsungRow.disp[3] || '') : ''
+        spent: samsungObj ? samsungObj.val : 0,
+        status: samsungObj ? samsungObj.dispD : ''
       },
       {
         name: 'DA@카드의정석(Discount All)+',
-        spent: wooriRow ? toNum(wooriRow.raw[2]) : 0,
-        status: wooriRow ? String(wooriRow.disp[3] || '') : ''
+        spent: wooriObj ? wooriObj.val : 0,
+        status: wooriObj ? wooriObj.dispD : ''
       }
     ],
     netWorth: {
-      net: nwRow ? toNum(nwRow.raw[2]) : 0,
-      assets: assetRow ? toNum(assetRow.raw[2]) : 0,
-      liabilities: liabRow ? toNum(liabRow.raw[2]) : 0
+      net: nwObj ? nwObj.val : 0,
+      assets: assetObj ? assetObj.val : 0,
+      liabilities: liabObj ? liabObj.val : 0
     },
     savingsRate: {
-      actual: srPctRow ? toNum(srPctRow.raw[2]) : 0,
-      actualDisp: srPctRow ? String(srPctRow.disp[2] || '') : '',
-      target: srTargetRow ? toNum(srTargetRow.raw[2]) : 0.4,
-      targetDisp: srTargetRow ? String(srTargetRow.disp[2] || '40.0%') : '40.0%'
+      actual: srPctObj ? srPctObj.val : 0,
+      actualDisp: srPctObj ? srPctObj.dispC : '',
+      target: srTargetObj ? srTargetObj.val : 0.4,
+      targetDisp: srTargetObj ? srTargetObj.dispC : '40.0%'
     },
     categories: categories
   };
@@ -697,3 +698,4 @@
   </script>
 </body>
 </html>
+```
