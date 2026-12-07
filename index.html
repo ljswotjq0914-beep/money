@@ -51,7 +51,7 @@
   <!-- 토스트 알림 -->
   <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[90%] max-w-sm"></div>
 
-  <!-- 메인 모바일 요약 컨테이너 (스마트폰 화면 최적화 단일 컬럼) -->
+  <!-- 메인 모바일 요약 컨테이너 -->
   <main class="max-w-lg mx-auto px-4 py-5 space-y-4">
 
     <!-- 0. 조회 기준월 및 연동 상태 배너 -->
@@ -239,7 +239,7 @@
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">⚙️ `📱 모바일 요약` 시트 전용 연동</h3>
-          <p class="text-xs text-slate-500 mt-0.5">`📱 모바일 요약` 탭의 값만 직접 읽어오므로 오류가 없습니다</p>
+          <p class="text-xs text-slate-500 mt-0.5">저축·투자 항목 포함 모든 요약 값을 정확히 읽어옵니다</p>
         </div>
         <button onclick="closeSyncModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer">✕</button>
       </div>
@@ -250,7 +250,7 @@
           1단계: Google Apps Script 웹 앱 URL (`/exec`)
         </label>
         <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full text-xs bg-white border border-teal-300 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-        
+
         <div id="diagnosticAlert" class="hidden rounded-xl p-3 text-xs border leading-relaxed"></div>
 
         <div class="flex items-center justify-between pt-1">
@@ -261,139 +261,183 @@
         </div>
       </div>
 
-      <!-- STEP 2: 초간단 Apps Script 코드 -->
+      <!-- STEP 2: 수정된 Apps Script 코드 -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-slate-800">2단계: `📱 모바일 요약` 전용 Apps Script 코드</span>
+          <span class="text-xs font-extrabold text-slate-800">2단계: 수정된 `📱 모바일 요약` Apps Script 코드</span>
           <button onclick="copyScript()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
             📋 코드 복사
           </button>
         </div>
         <p class="text-[11px] text-slate-500 leading-relaxed">
-          구글 시트 <strong>확장 프로그램 → Apps Script</strong>에 아래 코드만 붙여넣고 <strong>배포 → 배포 관리 → 수정 → 새 버전 → 배포</strong>(권한: <strong>모든 사용자</strong>)를 해주세요.
+          기존 코드에 시트 범위 읽기(`getValues`)가 빠져 있던 부분을 수정했습니다. 아래 코드를 복사해 <strong>Apps Script에 덮어쓴 뒤 → 배포 → 배포 관리 → 수정 → 새 버전 → 배포</strong>를 눌러주세요!
         </p>
         <pre id="scriptCodeBox" class="bg-slate-900 text-emerald-300 text-[11px] leading-relaxed p-3.5 rounded-2xl overflow-x-auto max-h-52 font-mono select-all">function doGet(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName('📱 모바일 요약');
-  // 라벨 텍스트로 행을 자동 탐색하고 바로 오른쪽(또는 C열) 숫자값을 읽어오는 헬퍼 함수
-  function findValueByLabels(keywords) {
-    for (let k = 0; k &lt; keywords.length; k++) {
-      const kw = keywords[k];
-      for (let r = 0; r &lt; displayVals.length; r++) {
-        for (let c = 0; c &lt; displayVals[r].length; c++) {
-          if (String(displayVals[r][c]).indexOf(kw) !== -1) {
-            // 라벨 바로 오른쪽 셀(c+1)에 숫자가 있으면 우선 사용, 없으면 C열(index 2) 사용
-            const rightRaw = rawVals[r][c + 1];
-            const val = (typeof rightRaw === 'number') ? rightRaw : toNum(rawVals[r][2]);
-            return {
-              val: val,
-              dispRight: String(displayVals[r][c + 1] || ''),
-              dispC: String(displayVals[r][2] || ''),
-              dispD: String(displayVals[r][3] || '')
-            };
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('📱 모바일 요약');
+    if (!sheet) {
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'error',
+        message: "'📱 모바일 요약' 시트를 찾을 수 없습니다."
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // ✅ 누락되었던 시트 전체 값 및 표시 텍스트 로드
+    const range = sheet.getDataRange();
+    const rawVals = range.getValues();
+    const displayVals = range.getDisplayValues();
+
+    function toNum(v) {
+      if (typeof v === 'number') return isNaN(v) ? 0 : v;
+      const cleaned = String(v || '').replace(/[^0-9.-]/g, '');
+      return cleaned ? Number(cleaned) : 0;
+    }
+
+    // 라벨 키워드로 행을 찾고 같은 행의 숫자값을 정확히 추출하는 함수
+    function findValueByLabels(keywords) {
+      for (let k = 0; k &lt; keywords.length; k++) {
+        const kw = keywords[k];
+        for (let r = 0; r &lt; displayVals.length; r++) {
+          for (let c = 0; c &lt; displayVals[r].length; c++) {
+            const cellText = String(displayVals[r][c] || '').trim();
+            if (cellText.indexOf(kw) !== -1) {
+              // 1순위: 라벨 바로 오른쪽 셀(c+1)에 숫자가 있는 경우
+              if (c + 1 &lt; rawVals[r].length &amp;&amp; typeof rawVals[r][c + 1] === 'number') {
+                return {
+                  val: rawVals[r][c + 1],
+                  dispC: String(displayVals[r][c + 1] || ''),
+                  dispD: String(displayVals[r][c + 2] || '')
+                };
+              }
+              // 2순위: 같은 행의 오른쪽 열들을 순회하며 첫 번째 숫자 셀 찾기 (병합 셀 대응)
+              for (let nextC = c + 1; nextC &lt; rawVals[r].length; nextC++) {
+                if (typeof rawVals[r][nextC] === 'number' &amp;&amp; rawVals[r][nextC] !== 0) {
+                  return {
+                    val: rawVals[r][nextC],
+                    dispC: String(displayVals[r][nextC] || ''),
+                    dispD: String(displayVals[r][nextC + 1] || '')
+                  };
+                }
+              }
+              // 3순위: C열(index 2) 기본 변환
+              return {
+                val: toNum(rawVals[r][2]),
+                dispC: String(displayVals[r][2] || ''),
+                dispD: String(displayVals[r][3] || '')
+              };
+            }
           }
         }
       }
+      return null;
     }
-    return null;
-  }
 
-  function toNum(v) {
-    if (typeof v === 'number') return v;
-    const cleaned = String(v || '').replace(/[^0-9.-]/g, '');
-    return cleaned ? Number(cleaned) : 0;
-  }
+    // 1. 기준 년월 (C3)
+    const targetMonth = (displayVals[2] &amp;&amp; displayVals[2][2]) ? displayVals[2][2] : '2026년 12월';
 
-  // 1. 기준 년월 (C3)
-  const targetMonth = displayVals[2] &amp;&amp; displayVals[2][2] ? displayVals[2][2] : '2026년 12월';
+    // 2. 핵심 수지 요약 탐색 (총 수입, 총 지출, 저축·투자, 순 여유)
+    const incObj = findValueByLabels(['총 수입', '당월 수입']);
+    const expObj = findValueByLabels(['총 지출', '당월 지출']);
+    const savObj = findValueByLabels([
+      '당월 저축·투자',
+      '총 저축·투자',
+      '저축·투자 합계',
+      '총 저축',
+      '당월 저축',
+      '선저축·투자',
+      '저축 합계',
+      '저축액',
+      '저축'
+    ]);
+    const netObj = findValueByLabels(['순 여유', '순 수지', '잔여 예산']);
 
-  // 2. 핵심 수지 요약 탐색 (총 수입, 총 지출, 당월 저축·투자, 순 여유)
-  const incObj = findValueByLabels(['총 수입']);
-  const expObj = findValueByLabels(['총 지출']);
-  const savObj = findValueByLabels(['총 저축', '당월 저축', '저축·투자 합계', '저축액', '저축 합계']);
-  const netObj = findValueByLabels(['순 여유', '잔여 예산']);
+    // 3. 오늘의 소비 페이스 탐색
+    const budgetObj = findValueByLabels(['목표 예산', '변동지출 목표']);
+    const varSpentObj = findValueByLabels(['변동지출 누적']);
+    const remDaysObj = findValueByLabels(['남은 일수']);
+    const dailyLimitObj = findValueByLabels(['하루 권장']);
+    const paceStatusObj = findValueByLabels(['소비 속도']);
 
-  // 3. 오늘의 소비 페이스 탐색
-  const budgetObj = findValueByLabels(['목표 예산']);
-  const varSpentObj = findValueByLabels(['변동지출 누적']);
-  const remDaysObj = findValueByLabels(['남은 일수']);
-  const dailyLimitObj = findValueByLabels(['하루 권장']);
-  const paceStatusObj = findValueByLabels(['소비 속도']);
+    // 4. 카드 실적 트래커 탐색
+    const samsungObj = findValueByLabels(['삼성카드']);
+    const wooriObj = findValueByLabels(['DA@카드']);
 
-  // 4. 카드 실적 트래커 탐색
-  const samsungObj = findValueByLabels(['삼성카드']);
-  const wooriObj = findValueByLabels(['DA@카드']);
+    // 5. 순자산 현황 탐색
+    const nwObj = findValueByLabels(['현재 순자산', '순자산 (Net', '순자산']);
+    const assetObj = findValueByLabels(['총 자산']);
+    const liabObj = findValueByLabels(['총 부채']);
 
-  // 5. 순자산 현황 탐색
-  const nwObj = findValueByLabels(['현재 순자산', '순자산 (Net', '순자산']);
-  const assetObj = findValueByLabels(['총 자산']);
-  const liabObj = findValueByLabels(['총 부채']);
+    // 6. 선저축 비율 탐색
+    const srPctObj = findValueByLabels(['실제 선저축', '실제 저축', '현재 저축률', '선저축률']);
+    const srTargetObj = findValueByLabels(['목표 선저축', '목표 비율']);
 
-  // 6. 선저축 비율 탐색
-  const srPctObj = findValueByLabels(['실제 선저축', '현재 저축률', '선저축률']);
-  const srTargetObj = findValueByLabels(['목표 선저축', '목표 비율']);
-
-  // 7. 카테고리별 지출 표 탐색 (식비, 주거/통신, 문화/여가 등)
-  const categories = [];
-  const catKeywords = ['식비', '주거/통신', '교통/차량', '쇼핑/패션', '문화/여가', '의료/건강', '교육/자기계발', '경조사/회비', '생활/마트', '기타지출'];
-  for (let r = 0; r &lt; displayVals.length; r++) {
-    const label = String(displayVals[r][1] || '').trim();
-    if (catKeywords.indexOf(label) !== -1) {
-      const amt = toNum(rawVals[r][2]);
-      const ratio = String(displayVals[r][3] || '').trim();
-      if (amt &gt; 0) {
-        categories.push({ name: label, amount: amt, ratio: ratio });
+    // 7. 카테고리별 지출 표 탐색
+    const categories = [];
+    const catKeywords = ['식비', '주거/통신', '교통/차량', '쇼핑/패션', '문화/여가', '의료/건강', '교육/자기계발', '경조사/회비', '생활/마트', '기타지출'];
+    for (let r = 0; r &lt; displayVals.length; r++) {
+      const label = String(displayVals[r][1] || '').trim();
+      if (catKeywords.indexOf(label) !== -1) {
+        const amt = toNum(rawVals[r][2]);
+        const ratio = String(displayVals[r][3] || '').trim();
+        if (amt &gt; 0) {
+          categories.push({ name: label, amount: amt, ratio: ratio });
+        }
       }
     }
-  }
 
-  const result = {
-    status: 'ok',
-    updatedAt: Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss'),
-    targetMonth: targetMonth,
-    summary: {
-      income: incObj ? incObj.val : 0,
-      expense: expObj ? expObj.val : 0,
-      savings: savObj ? savObj.val : 0,
-      netFlow: netObj ? netObj.val : 0
-    },
-    pace: {
-      budget: budgetObj ? budgetObj.val : 800000,
-      varSpent: varSpentObj ? varSpentObj.val : 0,
-      varRateText: varSpentObj ? varSpentObj.dispD : '',
-      remDaysText: remDaysObj ? remDaysObj.dispC : '',
-      dailyLimit: dailyLimitObj ? dailyLimitObj.val : 0,
-      statusText: paceStatusObj ? paceStatusObj.dispC : ''
-    },
-    cards: [
-      {
-        name: '삼성카드 taptap S',
-        spent: samsungObj ? samsungObj.val : 0,
-        status: samsungObj ? samsungObj.dispD : ''
+    const result = {
+      status: 'ok',
+      updatedAt: Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss'),
+      targetMonth: targetMonth,
+      summary: {
+        income: incObj ? incObj.val : 0,
+        expense: expObj ? expObj.val : 0,
+        savings: savObj ? savObj.val : 0,
+        netFlow: netObj ? netObj.val : 0
       },
-      {
-        name: 'DA@카드의정석(Discount All)+',
-        spent: wooriObj ? wooriObj.val : 0,
-        status: wooriObj ? wooriObj.dispD : ''
-      }
-    ],
-    netWorth: {
-      net: nwObj ? nwObj.val : 0,
-      assets: assetObj ? assetObj.val : 0,
-      liabilities: liabObj ? liabObj.val : 0
-    },
-    savingsRate: {
-      actual: srPctObj ? srPctObj.val : 0,
-      actualDisp: srPctObj ? srPctObj.dispC : '',
-      target: srTargetObj ? srTargetObj.val : 0.4,
-      targetDisp: srTargetObj ? srTargetObj.dispC : '40.0%'
-    },
-    categories: categories
-  };
+      pace: {
+        budget: budgetObj ? budgetObj.val : 800000,
+        varSpent: varSpentObj ? varSpentObj.val : 0,
+        varRateText: varSpentObj ? varSpentObj.dispD : '',
+        remDaysText: remDaysObj ? remDaysObj.dispC : '',
+        dailyLimit: dailyLimitObj ? dailyLimitObj.val : 0,
+        statusText: paceStatusObj ? paceStatusObj.dispC : ''
+      },
+      cards: [
+        {
+          name: '삼성카드 taptap S',
+          spent: samsungObj ? samsungObj.val : 0,
+          status: samsungObj ? samsungObj.dispD : ''
+        },
+        {
+          name: 'DA@카드의정석(Discount All)+',
+          spent: wooriObj ? wooriObj.val : 0,
+          status: wooriObj ? wooriObj.dispD : ''
+        }
+      ],
+      netWorth: {
+        net: nwObj ? nwObj.val : 0,
+        assets: assetObj ? assetObj.val : 0,
+        liabilities: liabObj ? liabObj.val : 0
+      },
+      savingsRate: {
+        actual: srPctObj ? srPctObj.val : 0,
+        actualDisp: srPctObj ? srPctObj.dispC : '',
+        target: srTargetObj ? srTargetObj.val : 0.4,
+        targetDisp: srTargetObj ? srTargetObj.dispC : '40.0%'
+      },
+      categories: categories
+    };
 
-  return ContentService
-    .createTextOutput(JSON.stringify(result))
-    .setMimeType(ContentService.MimeType.JSON);
+    return ContentService
+      .createTextOutput(JSON.stringify(result))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 }</pre>
       </div>
     </div>
@@ -615,7 +659,9 @@
       if (icon) icon.classList.add('animate-spin');
 
       try {
-        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        // 캐시 방지를 위한 타임스탬프 쿼리 추가
+        const fetchUrl = url + (url.indexOf('?') === -1 ? '?t=' : '&t=') + Date.now();
+        const res = await fetch(fetchUrl, { method: 'GET', redirect: 'follow' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const text = await res.text();
         const json = JSON.parse(text);
@@ -627,7 +673,12 @@
         if (json.summary) {
           mobileData = {
             targetMonth: json.targetMonth || mobileData.targetMonth,
-            summary: json.summary,
+            summary: {
+              income: Number(json.summary.income || 0),
+              expense: Number(json.summary.expense || 0),
+              savings: Number(json.summary.savings || 0),
+              netFlow: Number(json.summary.netFlow || 0)
+            },
             pace: json.pace || mobileData.pace,
             cards: Array.isArray(json.cards) && json.cards.length ? json.cards : mobileData.cards,
             netWorth: json.netWorth || mobileData.netWorth,
@@ -637,10 +688,10 @@
           renderMobileSummary();
           const nowStr = json.updatedAt || new Date().toLocaleTimeString('ko-KR');
           setConnectionStatus(true, nowStr);
-          showDiagnostic(`✅ <strong>\`📱 모바일 요약\` 시트 동기화 성공!</strong> (${nowStr})<br/>수입 ${formatKRW(mobileData.summary.income)} · 지출 ${formatKRW(mobileData.summary.expense)} · 저축 ${formatKRW(mobileData.summary.savings)} 반영 완료`, true);
+          showDiagnostic(`✅ <strong>\`📱 모바일 요약\` 시트 동기화 성공!</strong> (${nowStr})<br/>수입 ${formatKRW(mobileData.summary.income)} · 지출 ${formatKRW(mobileData.summary.expense)} · <strong>저축 ${formatKRW(mobileData.summary.savings)}</strong> 반영 완료`, true);
           if (notify) showToast('📱 모바일 요약 시트 데이터를 최신으로 불러왔습니다!');
         } else {
-          throw new Error('기존 전체 시트용 스크립트가 배포되어 있습니다. 2단계의 새 코드로 교체 후 "새 버전"으로 재배포해 주세요.');
+          throw new Error('2단계의 새 Apps Script 코드로 교체 후 "새 버전"으로 재배포해 주세요.');
         }
       } catch (err) {
         setConnectionStatus(false);
@@ -686,7 +737,7 @@
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showToast('모바일 요약 전용 Apps Script 코드가 복사되었습니다!');
+      showToast('수정된 Apps Script 코드가 복사되었습니다!');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
