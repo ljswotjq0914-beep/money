@@ -250,6 +250,49 @@
       </div>
     </section>
 
+    <!-- 7. 🧾 최근 거래 내역 피드 (기본 최근 5건 표시 + 전체 펼쳐보기 · 검색 · 수정/삭제) -->
+    <section aria-label="최근 거래 내역 피드" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-extrabold text-teal-800 flex items-center gap-1.5">
+            <span>🧾</span>
+            <span>당월 거래 내역 (최근 5건)</span>
+          </h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">최근 내역을 확인하거나 검색·수정·삭제할 수 있습니다</p>
+        </div>
+        <span id="txFeedSummaryBadge" class="text-xs font-extrabold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full">0건 · ₩0</span>
+      </div>
+
+      <!-- 검색창 & 결제수단 필터 -->
+      <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+        <div class="sm:col-span-3 relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+          <input type="text" id="txSearchInput" oninput="renderTransactionFeed()" placeholder="사용처, 카테고리 검색 (예: 스타벅스)" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="sm:col-span-2">
+          <select id="txMethodFilter" onchange="renderTransactionFeed()" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="ALL">전체 결제수단</option>
+            <option value="삼성카드 taptap S">삼성카드 taptap S</option>
+            <option value="DA@카드의정석(Discount All)+">DA@카드의정석+</option>
+            <option value="체크카드/계좌이체">체크카드/계좌이체</option>
+            <option value="현금/페이">현금/페이</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 거래 내역 리스트 -->
+      <div id="transactionFeedList" class="divide-y divide-slate-100 text-xs">
+        <!-- JS 렌더링 -->
+      </div>
+
+      <!-- 더보기 / 접기 버튼 -->
+      <div id="txExpandWrap" class="hidden pt-1">
+        <button type="button" id="txExpandBtn" onclick="toggleShowAllTransactions()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-extrabold transition cursor-pointer">
+          전체 내역 모두 보기
+        </button>
+      </div>
+    </section>
+
   </main>
 
   <!-- 우측 하단 간편 내역 입력 플로팅 버튼 (FAB) -->
@@ -259,19 +302,20 @@
   </button>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 1: ✍️ 간편 지출·수입·저축 내역 입력 모달                        -->
+  <!-- MODAL 1: ✍️ 간편 지출·수입·저축 내역 입력/수정 모달                   -->
   <!-- ===================================================================== -->
   <div id="entryModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">✍️ 간편 내역 입력</h3>
-          <p class="text-xs text-slate-500 mt-0.5">구글 시트 거래내역에 즉시 기록됩니다</p>
+          <h3 id="entryModalTitle" class="text-base font-extrabold text-slate-900">✍️ 간편 내역 입력</h3>
+          <p class="text-xs text-slate-500 mt-0.5">구글 시트 거래내역에 즉시 반영됩니다</p>
         </div>
         <button onclick="closeEntryModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer">✕</button>
       </div>
 
       <form id="entryForm" onsubmit="submitNewEntry(event)" class="space-y-3.5">
+        <input type="hidden" id="entryRowIndex" value="" />
         <!-- 구분 선택 (지출 / 수입 / 저축) -->
         <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-xl">
           <button type="button" onclick="selectEntryType('지출')" id="typeBtnExpense" class="py-2 rounded-lg text-xs font-extrabold bg-white text-rose-600 shadow-2xs transition cursor-pointer">지출</button>
@@ -347,14 +391,14 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 3: ⚙️ 모바일 요약 시트 전용 Apps Script 연동 설정                -->
+  <!-- MODAL 3: ⚙️ 구글 시트 Apps Script 연동 모달                         -->
   <!-- ===================================================================== -->
   <div id="syncModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">⚙️ `📱 모바일 요약` 시트 전용 연동</h3>
-          <p class="text-xs text-slate-500 mt-0.5">저축·투자 항목 포함 모든 요약 값을 정확히 읽어옵니다</p>
+          <h3 class="text-base font-extrabold text-slate-900">⚙️ 구글 시트 연동 설정</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Apps Script 웹 앱 URL을 연결해 실시간 동기화합니다</p>
         </div>
         <button onclick="closeSyncModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer">✕</button>
       </div>
@@ -386,12 +430,30 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: 🗑️ 거래 내역 삭제 확인 모달                                 -->
+  <!-- ===================================================================== -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="space-y-1">
+        <h3 class="text-base font-extrabold text-slate-900">🗑️ 거래 내역을 삭제할까요?</h3>
+        <p id="deleteTargetDesc" class="text-xs text-slate-500 leading-relaxed">선택한 내역이 구글 시트에서 삭제됩니다.</p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">취소</button>
+        <button type="button" id="confirmDeleteBtn" onclick="executeDeleteTransaction()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-xs cursor-pointer">삭제하기</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY_URL = 'mobile_summary_gas_url_v1';
     let currentYear = 2026;
     let currentMonth = 12;
+    let pendingDeleteRow = null;
+    let showAllTransactions = false;
 
-    // 📲 동적 PWA Web App Manifest 등록 (안드로이드/크롬 홈 화면 추가 시 단독 앱 실행 지원)
+    // 📲 동적 PWA Web App Manifest 등록
     (function registerDynamicManifest() {
       try {
         const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23115e59'/%3E%3Ctext x='256' y='330' font-size='260' text-anchor='middle'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E";
@@ -578,41 +640,195 @@
       document.getElementById('nwTotalAssets').textContent = formatKRW(nw.assets);
       document.getElementById('nwTotalLiabilities').textContent = formatKRW(nw.liabilities);
 
-      // 6. 카테고리별 지출 요약 (시각화 막대 + 클릭 시 상세 소비 내역)
+      // 6. 카테고리별 지출 시각화 및 상세 보기 버튼 렌더링
       const catList = document.getElementById('categorySummaryList');
       const cats = [...mobileData.categories].sort((a, b) => b.amount - a.amount);
       const catSum = cats.reduce((acc, cur) => acc + cur.amount, 0);
       document.getElementById('catTotalBadge').textContent = `합계 ${formatKRW(catSum || s.expense)}`;
 
       if (cats.length === 0) {
-        catList.innerHTML = `<p class="py-4 text-center text-slate-400 text-xs">표시할 지출 카테고리가 없습니다.</p>`;
+        catList.innerHTML = `<p class="py-4 text-center text-slate-400">표시할 지출 카테고리가 없습니다.</p>`;
       } else {
         catList.innerHTML = cats.map((cat, idx) => {
           const shareNum = catSum > 0 ? (cat.amount / catSum) * 100 : 0;
-          const shareText = catSum > 0 ? shareNum.toFixed(1) + '%' : (cat.ratio || '0%');
+          const shareStr = catSum > 0 ? shareNum.toFixed(1) + '%' : (cat.ratio || '0%');
           const barColor = CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
-          const txCount = (mobileData.transactions || []).filter(t => t.category === cat.name).length;
-
           return `
-            <button type="button" onclick="openCategoryDetailModal('${cat.name.replace(/'/g, "\\'")}')" class="w-full text-left bg-slate-50/80 hover:bg-teal-50/60 active:scale-[0.99] border border-slate-200/70 rounded-xl p-3 transition cursor-pointer group">
-              <div class="flex items-center justify-between text-xs mb-1.5">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full ${barColor} shrink-0"></span>
-                  <span class="font-extrabold text-slate-800 group-hover:text-teal-800">${cat.name}</span>
-                  ${txCount > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-white border border-slate-200 text-slate-500">${txCount}건</span>` : ''}
-                </div>
-                <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openCategoryDetailModal('${cat.name.replace(/'/g, "\\'")}')" class="w-full text-left bg-slate-50/80 hover:bg-teal-50/60 active:scale-[0.99] border border-slate-200/70 rounded-xl p-3 space-y-2 transition cursor-pointer group">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-extrabold text-slate-800 group-hover:text-teal-800 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full ${barColor}"></span>
+                  <span>${cat.name}</span>
+                  <span class="text-[10px] text-slate-400 font-normal">›</span>
+                </span>
+                <div>
                   <span class="font-extrabold text-slate-900">${formatKRW(cat.amount)}</span>
-                  <span class="text-[11px] text-slate-400">(${shareText})</span>
-                  <span class="text-slate-400 group-hover:text-teal-600 text-xs">›</span>
+                  <span class="text-[11px] text-slate-400 ml-1">(${shareStr})</span>
                 </div>
               </div>
               <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
-                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${Math.max(3, shareNum)}%;"></div>
+                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${Math.min(100, shareNum)}%;"></div>
               </div>
             </button>
           `;
         }).join('');
+      }
+
+      // 7. 당월 거래 내역 피드 렌더링
+      renderTransactionFeed();
+    }
+
+    function toggleShowAllTransactions() {
+      showAllTransactions = !showAllTransactions;
+      renderTransactionFeed();
+    }
+
+    function renderTransactionFeed() {
+      const listEl = document.getElementById('transactionFeedList');
+      const badgeEl = document.getElementById('txFeedSummaryBadge');
+      const expandWrap = document.getElementById('txExpandWrap');
+      const expandBtn = document.getElementById('txExpandBtn');
+      if (!listEl || !badgeEl) return;
+
+      const keyword = (document.getElementById('txSearchInput')?.value || '').trim().toLowerCase();
+      const methodFilter = document.getElementById('txMethodFilter')?.value || 'ALL';
+      const isFiltering = keyword !== '' || methodFilter !== 'ALL';
+
+      const allTx = mobileData.transactions || [];
+      const filtered = allTx.filter(tx => {
+        const matchMethod = methodFilter === 'ALL' || (tx.method || '').indexOf(methodFilter) !== -1;
+        const matchKeyword = !keyword
+          || (tx.desc || '').toLowerCase().indexOf(keyword) !== -1
+          || (tx.category || '').toLowerCase().indexOf(keyword) !== -1
+          || (tx.method || '').toLowerCase().indexOf(keyword) !== -1;
+        return matchMethod && matchKeyword;
+      });
+
+      const sumAmt = filtered.reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
+      badgeEl.textContent = `${filtered.length}건 · ${formatKRW(sumAmt)}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="py-6 text-center text-slate-400">일치하는 거래 내역이 없습니다.</p>`;
+        if (expandWrap) expandWrap.classList.add('hidden');
+        return;
+      }
+
+      // 필터링 중이 아니고 전체 보기 상태가 아닐 때는 최근 5건만 표시
+      const visibleItems = (isFiltering || showAllTransactions) ? filtered : filtered.slice(0, 5);
+
+      if (expandWrap && expandBtn) {
+        if (!isFiltering && filtered.length > 5) {
+          expandWrap.classList.remove('hidden');
+          expandBtn.textContent = showAllTransactions
+            ? '▲ 최근 5건만 보기 (접기)'
+            : `▼ 전체 내역 모두 보기 (총 ${filtered.length}건)`;
+        } else {
+          expandWrap.classList.add('hidden');
+        }
+      }
+
+      listEl.innerHTML = visibleItems.map(tx => {
+        const typeColor = tx.type === '수입' ? 'text-sky-600' : (tx.type === '저축' ? 'text-emerald-600' : 'text-rose-600');
+        const typeBadge = tx.type === '수입'
+          ? 'bg-sky-50 text-sky-700 border-sky-200'
+          : (tx.type === '저축' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200');
+        const hasRow = typeof tx.row === 'number' && tx.row > 0;
+
+        return `
+          <div class="py-3 flex items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${typeBadge} shrink-0">${tx.category || tx.type}</span>
+                <p class="font-extrabold text-slate-900 truncate">${tx.desc || tx.category || '내역 없음'}</p>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">${tx.date || ''} · ${tx.method || '결제수단 미지정'}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-extrabold text-sm ${typeColor}">${formatKRW(tx.amount)}</span>
+              ${hasRow ? `
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="openEditTransaction(${tx.row})" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-800 flex items-center justify-center transition cursor-pointer" title="수정">✏️</button>
+                  <button type="button" onclick="askDeleteTransaction(${tx.row})" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 flex items-center justify-center transition cursor-pointer" title="삭제">🗑️</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEditTransaction(rowNum) {
+      const tx = (mobileData.transactions || []).find(t => t.row === rowNum);
+      if (!tx) return;
+      document.getElementById('entryModalTitle').textContent = '✏️ 거래 내역 수정';
+      document.getElementById('entryRowIndex').value = String(tx.row);
+      selectEntryType(tx.type || '지출');
+      document.getElementById('entryAmount').value = tx.amount || '';
+      document.getElementById('entryCategory').value = tx.category || '';
+      document.getElementById('entryDate').value = tx.date || '';
+      document.getElementById('entryDesc').value = tx.desc || '';
+      if (tx.method) {
+        const methodSelect = document.getElementById('entryMethod');
+        const exists = Array.from(methodSelect.options).some(o => o.value === tx.method);
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = tx.method;
+          opt.textContent = tx.method;
+          methodSelect.appendChild(opt);
+        }
+        methodSelect.value = tx.method;
+      }
+      document.getElementById('entrySubmitBtn').textContent = '💾 수정 내용 저장하기';
+      document.getElementById('entryModal').classList.remove('hidden');
+    }
+
+    function askDeleteTransaction(rowNum) {
+      const tx = (mobileData.transactions || []).find(t => t.row === rowNum);
+      if (!tx) return;
+      pendingDeleteRow = rowNum;
+      document.getElementById('deleteTargetDesc').textContent = `[${tx.date}] ${tx.desc || tx.category} (${formatKRW(tx.amount)}) 내역을 구글 시트에서 삭제합니다.`;
+      document.getElementById('deleteConfirmModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteRow = null;
+      document.getElementById('deleteConfirmModal').classList.add('hidden');
+    }
+
+    async function executeDeleteTransaction() {
+      if (!pendingDeleteRow) return;
+      const url = localStorage.getItem(STORAGE_KEY_URL) || '';
+      if (!url) {
+        closeDeleteModal();
+        showToast('먼저 [⚙️ 연동]에서 웹 앱 URL을 연결해 주세요.', true);
+        return;
+      }
+
+      const btn = document.getElementById('confirmDeleteBtn');
+      btn.disabled = true;
+      btn.textContent = '삭제 중...';
+
+      try {
+        const params = new URLSearchParams({
+          action: 'deleteTransaction',
+          row: String(pendingDeleteRow),
+          t: String(Date.now())
+        });
+        const reqUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + params.toString();
+        const res = await fetch(reqUrl, { method: 'GET', redirect: 'follow' });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          closeDeleteModal();
+          showToast('🗑️ 거래 내역이 삭제되었습니다.');
+          setTimeout(() => fetchMobileSummary(false), 900);
+        } else {
+          throw new Error(json.message || '삭제 실패');
+        }
+      } catch (err) {
+        showToast('❌ 삭제 실패: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '삭제하기';
       }
     }
 
@@ -659,9 +875,12 @@
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
       const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('entryModalTitle').textContent = '✍️ 간편 내역 입력';
+      document.getElementById('entryRowIndex').value = '';
       document.getElementById('entryDate').value = `${yyyy}-${mm}-${dd}`;
       document.getElementById('entryAmount').value = '';
       document.getElementById('entryDesc').value = '';
+      document.getElementById('entrySubmitBtn').textContent = '💾 구글 시트에 저장하기';
       selectEntryType('지출');
       document.getElementById('entryModal').classList.remove('hidden');
     }
@@ -682,16 +901,20 @@
       btnSav.className = type === '저축' ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-emerald-600 shadow-2xs transition cursor-pointer' : baseInactive;
 
       const catSelect = document.getElementById('entryCategory');
-      const options = ENTRY_CATEGORIES[type] || ENTRY_CATEGORIES['지출'];
-      catSelect.innerHTML = options.map(c => `<option value="${c}">${c}</option>`).join('');
+      const opts = ENTRY_CATEGORIES[type] || ENTRY_CATEGORIES['지출'];
+      catSelect.innerHTML = opts.map(c => `<option value="${c}">${c}</option>`).join('');
     }
 
-    // ✅ CORS 오류 없이 100% 확실하게 구글 시트에 기록하는 GET 파라미터 방식 전송
+    // ✅ CORS 오류 없이 100% 확실하게 구글 시트에 기록/수정하는 GET 파라미터 방식 전송
     async function submitNewEntry(e) {
       e.preventDefault();
       const url = localStorage.getItem(STORAGE_KEY_URL) || '';
+      const rowIndex = document.getElementById('entryRowIndex').value.trim();
+      const isEdit = rowIndex !== '';
+
       const payload = {
-        action: 'addTransaction',
+        action: isEdit ? 'updateTransaction' : 'addTransaction',
+        row: rowIndex,
         type: document.getElementById('entryType').value,
         amount: Number(document.getElementById('entryAmount').value),
         category: document.getElementById('entryCategory').value,
@@ -702,7 +925,7 @@
 
       const btn = document.getElementById('entrySubmitBtn');
       btn.disabled = true;
-      btn.textContent = '⏳ 구글 시트에 저장 중...';
+      btn.textContent = '⏳ 구글 시트에 반영 중...';
 
       if (!url) {
         closeEntryModal();
@@ -714,7 +937,8 @@
 
       try {
         const params = new URLSearchParams({
-          action: 'addTransaction',
+          action: payload.action,
+          row: payload.row,
           type: payload.type,
           amount: String(payload.amount),
           category: payload.category,
@@ -733,8 +957,7 @@
 
         if (json.status === 'ok') {
           closeEntryModal();
-          showToast(`✅ '${json.savedSheet}' 시트에 저장 완료!`);
-          // 시트 수식 재계산 시간을 살짝 기다린 후 최신 요약 데이터 다시 불러오기
+          showToast(isEdit ? '✅ 거래 내역이 수정되었습니다!' : `✅ '${json.savedSheet}' 시트에 저장 완료!`);
           setTimeout(() => fetchMobileSummary(false), 1000);
         } else {
           throw new Error(json.message || '시트 저장 실패 (Apps Script 새 버전 배포 필요)');
@@ -743,7 +966,7 @@
         showToast('❌ 저장 실패: ' + err.message, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = '💾 구글 시트에 저장하기';
+        btn.textContent = isEdit ? '💾 수정 내용 저장하기' : '💾 구글 시트에 저장하기';
       }
     }
 
@@ -852,6 +1075,7 @@
       }
       currentYear = nextY;
       currentMonth = nextM;
+      showAllTransactions = false;
       document.getElementById('targetMonthTitle').textContent = `${currentYear}년 ${currentMonth}월`;
 
       const url = localStorage.getItem(STORAGE_KEY_URL) || '';
