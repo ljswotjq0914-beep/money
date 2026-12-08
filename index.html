@@ -758,13 +758,34 @@
     }
 
     function openEditTransaction(rowNum) {
-      const tx = (mobileData.transactions || []).find(t => t.row === rowNum);
-      if (!tx) return;
+      const tx = (mobileData.transactions || []).find(t => Number(t.row) === Number(rowNum));
+      if (!tx) {
+        showToast('수정할 거래 내역을 찾을 수 없습니다.', true);
+        return;
+      }
       document.getElementById('entryModalTitle').textContent = '✏️ 거래 내역 수정';
       document.getElementById('entryRowIndex').value = String(tx.row);
-      selectEntryType(tx.type || '지출');
+
+      // 시트에 '저축·투자' 또는 '저축' 등으로 적혀 있어도 정확히 매핑
+      let normalizedType = '지출';
+      const rawType = String(tx.type || '').trim();
+      if (rawType.indexOf('수입') !== -1) normalizedType = '수입';
+      else if (rawType.indexOf('저축') !== -1 || rawType.indexOf('투자') !== -1) normalizedType = '저축';
+
+      selectEntryType(normalizedType);
+
       document.getElementById('entryAmount').value = tx.amount || '';
-      document.getElementById('entryCategory').value = tx.category || '';
+      if (tx.category) {
+        const catSelect = document.getElementById('entryCategory');
+        const catExists = Array.from(catSelect.options).some(o => o.value === tx.category);
+        if (!catExists) {
+          const opt = document.createElement('option');
+          opt.value = tx.category;
+          opt.textContent = tx.category;
+          catSelect.appendChild(opt);
+        }
+        catSelect.value = tx.category;
+      }
       document.getElementById('entryDate').value = tx.date || '';
       document.getElementById('entryDesc').value = tx.desc || '';
       if (tx.method) {
