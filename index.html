@@ -411,17 +411,7 @@
         { name: '경조사/회비', amount: 50000, ratio: '8.4%' },
         { name: '주거/통신', amount: 8640, ratio: '1.4%' }
       ],
-      transactions: [
-        { date: '2026-12-07', type: '지출', category: '식비', desc: '주말 외식 및 커피', amount: 34200, method: '삼성카드 taptap S' },
-        { date: '2026-12-05', type: '지출', category: '식비', desc: '장보기 및 식재료', amount: 60000, method: '삼성카드 taptap S' },
-        { date: '2026-12-04', type: '지출', category: '문화/여가', desc: '영화 예매 및 간식', amount: 46200, method: '삼성카드 taptap S' },
-        { date: '2026-12-02', type: '지출', category: '문화/여가', desc: '전시회 관람권', amount: 60000, method: '체크카드/계좌이체' },
-        { date: '2026-12-01', type: '지출', category: '교육/자기계발', desc: '온라인 강의 구독', amount: 83000, method: '삼성카드 taptap S' },
-        { date: '2026-12-03', type: '지출', category: '쇼핑/패션', desc: '겨울 니트 구매', amount: 69900, method: '삼성카드 taptap S' },
-        { date: '2026-12-06', type: '지출', category: '경조사/회비', desc: '지인 결혼식 축의금', amount: 50000, method: '체크카드/계좌이체' },
-        { date: '2026-12-01', type: '지출', category: '주거/통신', desc: '클라우드 저장소 정기결제', amount: 8640, method: '삼성카드 taptap S' },
-        { date: '2026-12-02', type: '지출', category: '기타지출', desc: '연말 모임 정산', amount: 170000, method: '체크카드/계좌이체' }
-      ]
+      transactions: []
     };
 
     const CATEGORY_COLORS = [
@@ -450,7 +440,7 @@
       setTimeout(() => {
         el.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => el.remove(), 300);
-      }, 2800);
+      }, 3200);
     }
 
     function renderMobileSummary() {
@@ -649,6 +639,7 @@
       catSelect.innerHTML = options.map(c => `<option value="${c}">${c}</option>`).join('');
     }
 
+    // ✅ CORS 오류 없이 100% 확실하게 구글 시트에 기록하는 GET 파라미터 방식 전송
     async function submitNewEntry(e) {
       e.preventDefault();
       const url = localStorage.getItem(STORAGE_KEY_URL) || '';
@@ -664,43 +655,45 @@
 
       const btn = document.getElementById('entrySubmitBtn');
       btn.disabled = true;
-      btn.textContent = '⏳ 저장 중...';
-
-      if (!mobileData.transactions) mobileData.transactions = [];
-      mobileData.transactions.unshift(payload);
-
-      if (payload.type === '지출') {
-        mobileData.summary.expense += payload.amount;
-        const foundCat = mobileData.categories.find(c => c.name === payload.category);
-        if (foundCat) foundCat.amount += payload.amount;
-        else mobileData.categories.push({ name: payload.category, amount: payload.amount, ratio: '' });
-      } else if (payload.type === '수입') {
-        mobileData.summary.income += payload.amount;
-      } else if (payload.type === '저축') {
-        mobileData.summary.savings += payload.amount;
-      }
-      renderMobileSummary();
+      btn.textContent = '⏳ 구글 시트에 저장 중...';
 
       if (!url) {
         closeEntryModal();
         btn.disabled = false;
         btn.textContent = '💾 구글 시트에 저장하기';
-        showToast('화면에는 임시 반영되었습니다. (시트 저장은 ⚙️ URL 연동 필요)');
+        showToast('먼저 우측 상단 [⚙️ 연동]에서 웹 앱 URL을 연결해 주세요.', true);
         return;
       }
 
       try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+        const params = new URLSearchParams({
+          action: 'addTransaction',
+          type: payload.type,
+          amount: String(payload.amount),
+          category: payload.category,
+          date: payload.date,
+          desc: payload.desc,
+          method: payload.method,
+          t: String(Date.now())
         });
-        closeEntryModal();
-        showToast(`✅ ${payload.type} ${formatKRW(payload.amount)} 시트에 기록 완료!`);
-        setTimeout(() => fetchMobileSummary(false), 1200);
+
+        const requestUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + params.toString();
+        const res = await fetch(requestUrl, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const text = await res.text();
+        const json = JSON.parse(text);
+
+        if (json.status === 'ok') {
+          closeEntryModal();
+          showToast(`✅ '${json.savedSheet}' 시트에 저장 완료!`);
+          // 시트 수식 재계산 시간을 살짝 기다린 후 최신 요약 데이터 다시 불러오기
+          setTimeout(() => fetchMobileSummary(false), 1000);
+        } else {
+          throw new Error(json.message || '시트 저장 실패 (Apps Script 새 버전 배포 필요)');
+        }
       } catch (err) {
-        showToast('시트 전송 중 오류가 발생했습니다: ' + err.message, true);
+        showToast('❌ 저장 실패: ' + err.message, true);
       } finally {
         btn.disabled = false;
         btn.textContent = '💾 구글 시트에 저장하기';
@@ -781,7 +774,7 @@
           renderMobileSummary();
           const nowStr = json.updatedAt || new Date().toLocaleTimeString('ko-KR');
           setConnectionStatus(true, nowStr);
-          const debugText = json.debugInfo ? `<br/><span class="text-[11px] text-teal-800">🔍 저축 탐색 결과: ${json.debugInfo.savingsMatched}</span>` : '';
+          const debugText = json.debugInfo ? `<br/><span class="text-[11px] text-teal-800">🔍 저축 탐색: ${json.debugInfo.savingsMatched}</span>` : '';
           showDiagnostic(`✅ <strong>\`📱 모바일 요약\` 시트 동기화 성공!</strong> (${nowStr})<br/>수입 ${formatKRW(mobileData.summary.income)} · 지출 ${formatKRW(mobileData.summary.expense)} · <strong>저축 ${formatKRW(mobileData.summary.savings)}</strong> 반영 완료${debugText}`, true);
           if (notify) showToast('📱 모바일 요약 시트 데이터를 최신으로 불러왔습니다!');
         } else {
