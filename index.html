@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -773,6 +772,9 @@
       box.className = ok
         ? 'rounded-xl p-3 text-xs border leading-relaxed bg-emerald-50 border-emerald-200 text-emerald-900'
         : 'rounded-xl p-3 text-xs border leading-relaxed bg-rose-50 border-rose-200 text-rose-900';
+      box.innerHTML = html;
+    }
+
     async function fetchMobileSummary(notify = false, targetYmParam = null) {
       const url = localStorage.getItem(STORAGE_KEY_URL) || '';
       if (!url) {
@@ -897,4 +899,3 @@
   </script>
 </body>
 </html>
-```
