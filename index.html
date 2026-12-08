@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -113,6 +114,105 @@
           🟡 페이스 조절 필요
         </span>
       </div>
+
+      <!-- 하루 권장 지출액 강조 박스 -->
+      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold text-slate-500 block">오늘부터 하루 권장 지출 한도</span>
+          <span id="paceDailyLimit" class="text-2xl font-extrabold text-teal-700 mt-0.5 block">₩11,356 <span class="text-xs font-medium text-slate-400">/ 일</span></span>
+        </div>
+        <div class="text-right">
+          <span class="text-xs font-semibold text-slate-500 block">남은 일수</span>
+          <span id="paceRemainingDays" class="text-sm font-extrabold text-slate-800 mt-0.5 block">25일 / 31일</span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5 text-xs">
+        <div class="flex justify-between text-slate-600">
+          <span>월 변동지출 목표 예산</span>
+          <strong id="paceBudgetTarget" class="text-slate-900">₩800,000</strong>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>현재 변동지출 누적액</span>
+          <strong id="paceVarSpent" class="text-rose-600">₩516,100 (64.5%)</strong>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+          <div id="paceProgressBar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 64.5%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 💰 선저축·투자 비율 (Savings Rate) 게이지 -->
+    <section aria-label="선저축 투자 비율" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-teal-800 flex items-center gap-1.5">
+          <span>💰</span>
+          <span>선저축·투자 비율 (Savings Rate)</span>
+        </h2>
+        <span id="srStatusBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+          목표 40.0%
+        </span>
+      </div>
+
+      <div class="flex items-end justify-between">
+        <div>
+          <span class="text-xs text-slate-500 block">실제 저축·투자 비율</span>
+          <span id="srActualPct" class="text-2xl font-extrabold text-emerald-600">39.4%</span>
+        </div>
+        <div class="text-right text-xs text-slate-600">
+          <span>저축 <strong id="srSavedAmt" class="text-slate-900">₩18,200</strong></span>
+          <span class="mx-1 text-slate-300">/</span>
+          <span>수입 <strong id="srIncomeAmt" class="text-slate-900">₩46,175</strong></span>
+        </div>
+      </div>
+
+      <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+        <div id="srBar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 98.5%;"></div>
+      </div>
+      <p id="srComment" class="text-xs text-slate-500">목표 선저축률(40.0%)까지 0.6%p 남았습니다.</p>
+    </section>
+
+    <!-- 4. 💳 주요 카드 실적 트래커 (전월 실적 달성) -->
+    <section aria-label="주요 카드 실적 트래커" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-teal-800 flex items-center gap-1.5">
+          <span>💳</span>
+          <span>주요 카드 실적 트래커</span>
+        </h2>
+        <span class="text-[11px] text-slate-400">기준 30만 원</span>
+      </div>
+
+      <div id="cardListContainer" class="space-y-3">
+        <!-- JS 렌더링 -->
+      </div>
+    </section>
+
+    <!-- 5. 💎 이번 달 순자산 요약 -->
+    <section aria-label="이번 달 순자산 요약" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-teal-800 flex items-center gap-1.5">
+          <span>💎</span>
+          <span>이번 달 순자산 현황</span>
+        </h2>
+        <span class="text-[11px] text-slate-400">자산 - 부채</span>
+      </div>
+
+      <div class="bg-slate-900 text-white rounded-xl p-4 flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-300">순자산 (Net Worth)</span>
+        <span id="nwNetWorth" class="text-xl font-extrabold text-white">-₩3,284,840</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div class="bg-teal-50/70 border border-teal-100 rounded-xl p-3">
+          <span class="text-teal-800 font-semibold block">총 자산</span>
+          <span id="nwTotalAssets" class="text-sm font-extrabold text-slate-900 mt-0.5 block">₩17,573,312</span>
+        </div>
+        <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3">
+          <span class="text-rose-800 font-semibold block">총 부채</span>
+          <span id="nwTotalLiabilities" class="text-sm font-extrabold text-rose-700 mt-0.5 block">₩20,858,152</span>
+        </div>
+      </div>
+    </section>
 
     <!-- 6. 📌 카테고리별 지출 요약 (시각화 막대 + 클릭 시 상세 내역 보기) -->
     <section aria-label="카테고리별 지출 요약" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3">
@@ -231,8 +331,6 @@
   <!-- ===================================================================== -->
   <!-- MODAL 3: ⚙️ 모바일 요약 시트 전용 Apps Script 연동 설정                -->
   <!-- ===================================================================== -->
-  <!-- MODAL: ⚙️ 모바일 요약 시트 전용 Apps Script 연동 설정                  -->
-  <!-- ===================================================================== -->
   <div id="syncModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -260,18 +358,12 @@
         </div>
       </div>
 
-      <!-- STEP 2: 수정된 Apps Script 코드 -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-slate-800">2단계: 양방향 입출력 지원 Apps Script 코드</span>
-          <button onclick="copyScript()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
-            📋 코드 복사
-          </button>
-        </div>
+      <!-- STEP 2: 안내 -->
+      <div class="space-y-1.5">
+        <span class="text-xs font-extrabold text-slate-800 block">2단계: Apps Script 배포 체크리스트</span>
         <p class="text-[11px] text-slate-500 leading-relaxed">
-          요약 조회 + 카테고리별 상세 거래목록 + 간편 내역 기록(`doPost`)까지 모두 지원합니다. 복사 후 <strong>Apps Script에 덮어쓰고 → 배포 → 배포 관리 → 수정 → 새 버전 → 배포</strong>를 눌러주세요!
+          구글 시트 <strong>확장 프로그램 → Apps Script</strong>에서 코드를 수정하신 뒤 반드시 <strong>배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포</strong>(액세스 권한: <strong>모든 사용자</strong>)를 눌러주세요.
         </p>
-        <pre id="scriptCodeBox" class="bg-slate-900 text-emerald-300 text-[11px] leading-relaxed p-3.5 rounded-2xl overflow-x-auto max-h-52 font-mono select-all">// Code.gs 전체 코드를 복사해 붙여넣으세요 (하단 Code.gs 참고)</pre>
       </div>
     </div>
   </div>
@@ -279,7 +371,6 @@
   <script>
     const STORAGE_KEY_URL = 'mobile_summary_gas_url_v1';
 
-    // 기본 스냅샷 데이터 (상세 거래 내역 transactions 포함)
     let mobileData = {
       targetMonth: '2026년 12월',
       summary: {
@@ -488,7 +579,6 @@
       }
     }
 
-    // 카테고리 상세 소비 목록 모달 열기
     function openCategoryDetailModal(categoryName) {
       const items = (mobileData.transactions || []).filter(t => t.category === categoryName);
       const catObj = (mobileData.categories || []).find(c => c.name === categoryName);
@@ -527,7 +617,6 @@
       document.getElementById('categoryDetailModal').classList.add('hidden');
     }
 
-    // 간편 내역 입력 모달 제어
     function openEntryModal() {
       const today = new Date();
       const yyyy = today.getFullYear();
@@ -577,7 +666,6 @@
       btn.disabled = true;
       btn.textContent = '⏳ 저장 중...';
 
-      // 로컬 화면 즉시 반영 (낙관적 업데이트)
       if (!mobileData.transactions) mobileData.transactions = [];
       mobileData.transactions.unshift(payload);
 
@@ -659,12 +747,16 @@
       if (icon) icon.classList.add('animate-spin');
 
       try {
-        // 캐시 방지를 위한 타임스탬프 쿼리 추가
         const fetchUrl = url + (url.indexOf('?') === -1 ? '?t=' : '&t=') + Date.now();
         const res = await fetch(fetchUrl, { method: 'GET', redirect: 'follow' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const text = await res.text();
-        const json = JSON.parse(text);
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error('응답이 JSON 형식이 아닙니다. Apps Script 배포 시 액세스 권한을 "모든 사용자"로 설정했는지 확인해 주세요.');
+        }
 
         if (json.status === 'error') {
           throw new Error(json.message || '시트 읽기 오류');
@@ -693,12 +785,12 @@
           showDiagnostic(`✅ <strong>\`📱 모바일 요약\` 시트 동기화 성공!</strong> (${nowStr})<br/>수입 ${formatKRW(mobileData.summary.income)} · 지출 ${formatKRW(mobileData.summary.expense)} · <strong>저축 ${formatKRW(mobileData.summary.savings)}</strong> 반영 완료${debugText}`, true);
           if (notify) showToast('📱 모바일 요약 시트 데이터를 최신으로 불러왔습니다!');
         } else {
-          throw new Error('2단계의 새 Apps Script 코드로 교체 후 "새 버전"으로 재배포해 주세요.');
+          throw new Error('Apps Script 코드를 최신 버전으로 교체 후 "새 버전"으로 재배포해 주세요.');
         }
       } catch (err) {
         setConnectionStatus(false);
         showDiagnostic(`❌ <strong>연동 실패:</strong> ${err.message}`, false);
-        if (notify) showToast('불러오기 실패: ⚙️ 연동 안내를 확인해 주세요.', true);
+        if (notify) showToast('연동 실패: ⚙️ 연동 창에서 오류 원인을 확인해 주세요.', true);
       } finally {
         if (icon) icon.classList.remove('animate-spin');
       }
@@ -731,17 +823,6 @@
       showToast('연동 설정이 초기화되었습니다.');
     }
 
-    function copyScript() {
-      const code = document.getElementById('scriptCodeBox').textContent;
-      const ta = document.createElement('textarea');
-      ta.value = code;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('수정된 Apps Script 코드가 복사되었습니다!');
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
       renderMobileSummary();
       if (localStorage.getItem(STORAGE_KEY_URL)) {
@@ -751,3 +832,4 @@
   </script>
 </body>
 </html>
+```
