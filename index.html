@@ -953,8 +953,9 @@
         showToast('⚠️ 시트 행 번호(row)가 없습니다. Apps Script를 최신 코드로 새 버전 배포해 주세요!', true);
         return;
       }
-      document.getElementById('entryModalTitle').textContent = '✏️ 거래 내역 수정';
-      document.getElementById('entryRowIndex').value = String(tx.row);
+      setElText('entryModalTitle', '✏️ 거래 내역 수정');
+      const rowIdxEl = document.getElementById('entryRowIndex');
+      if (rowIdxEl) rowIdxEl.value = String(tx.row);
 
       let normalizedType = '지출';
       const rawType = String(tx.type || '').trim();
@@ -989,8 +990,8 @@
         }
         methodSelect.value = tx.method;
       }
-      document.getElementById('entrySubmitBtn').textContent = '💾 수정 내용 저장하기';
-      document.getElementById('entryModal').classList.remove('hidden');
+      setElText('entrySubmitBtn', '💾 수정 내용 저장하기');
+      document.getElementById('entryModal')?.classList.remove('hidden');
     }
 
     function askDeleteTransaction(rowNum, fallbackIdx = -1) {
@@ -1004,8 +1005,8 @@
         return;
       }
       pendingDeleteRow = Number(tx.row);
-      document.getElementById('deleteTargetDesc').textContent = `[${tx.date}] ${tx.desc || tx.category} (${formatKRW(tx.amount)}) 내역을 구글 시트에서 삭제합니다.`;
-      document.getElementById('deleteConfirmModal').classList.remove('hidden');
+      setElText('deleteTargetDesc', `[${tx.date}] ${tx.desc || tx.category} (${formatKRW(tx.amount)}) 내역을 구글 시트에서 삭제합니다.`);
+      document.getElementById('deleteConfirmModal')?.classList.remove('hidden');
     }
 
     function closeDeleteModal() {
@@ -1057,9 +1058,9 @@
         ? items.reduce((sum, item) => sum + Number(item.amount || 0), 0)
         : (catObj ? catObj.amount : 0);
 
-      document.getElementById('catDetailTitle').textContent = `📂 ${categoryName} 상세 내역`;
-      document.getElementById('catDetailCount').textContent = `${items.length}건`;
-      document.getElementById('catDetailTotal').textContent = `총 지출 ${formatKRW(totalAmt)}`;
+      setElText('catDetailTitle', `📂 ${categoryName} 상세 내역`);
+      setElText('catDetailCount', `${items.length}건`);
+      setElText('catDetailTotal', `총 지출 ${formatKRW(totalAmt)}`);
 
       const listEl = document.getElementById('catDetailList');
       if (items.length === 0) {
@@ -1102,15 +1103,16 @@
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
       const dd = String(today.getDate()).padStart(2, '0');
-      document.getElementById('entryModalTitle').textContent = '✍️ 간편 내역 입력';
-      document.getElementById('entryRowIndex').value = '';
+      setElText('entryModalTitle', '✍️ 간편 내역 입력');
+      const rowIdxEl = document.getElementById('entryRowIndex');
+      if (rowIdxEl) rowIdxEl.value = '';
       document.getElementById('entryDate').value = `${yyyy}-${mm}-${dd}`;
       document.getElementById('entryAmount').value = '';
       document.getElementById('entryDesc').value = '';
       document.getElementById('entryRemarks').value = '';
-      document.getElementById('entrySubmitBtn').textContent = '💾 구글 시트에 저장하기';
+      setElText('entrySubmitBtn', '💾 구글 시트에 저장하기');
       selectEntryType('지출');
-      document.getElementById('entryModal').classList.remove('hidden');
+      document.getElementById('entryModal')?.classList.remove('hidden');
     }
 
     function closeEntryModal() {
@@ -1204,6 +1206,7 @@
       const dot = document.getElementById('connectionDot');
       const text = document.getElementById('connectionText');
       const sub = document.getElementById('syncSubLabel');
+      if (!badge || !dot || !text || !sub) return;
 
       if (isLive) {
         badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
@@ -1220,6 +1223,7 @@
 
     function showDiagnostic(html, ok) {
       const box = document.getElementById('diagnosticAlert');
+      if (!box) return;
       box.classList.remove('hidden');
       box.className = ok
         ? 'rounded-xl p-3 text-xs border leading-relaxed bg-emerald-50 border-emerald-200 text-emerald-900'
