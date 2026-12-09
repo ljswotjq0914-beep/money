@@ -121,6 +121,39 @@
       </div>
     </section>
 
+    <!-- 2. 🚦 오늘의 소비 페이스 (Daily Pace) -->
+    <section id="paceCard" aria-label="오늘의 소비 페이스" class="bg-white rounded-2xl p-5 border-2 border-amber-200 shadow-2xs space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-teal-800 flex items-center gap-1.5">
+          <span>🚦</span>
+          <span>오늘의 소비 페이스</span>
+        </h2>
+        <span id="paceStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">
+          🟡 페이스 조절 필요
+        </span>
+      </div>
+
+      <div class="flex items-end justify-between">
+        <div>
+          <span class="text-xs text-slate-500 block">오늘 하루 권장 지출 한도</span>
+          <span id="paceDailyLimit" class="text-2xl font-extrabold text-slate-900">₩11,356 <span class="text-xs font-medium text-slate-400">/ 일</span></span>
+        </div>
+        <div class="text-right">
+          <span class="text-[11px] text-slate-400 block">남은 일수</span>
+          <span id="paceRemainingDays" class="text-xs font-extrabold text-slate-700">25일 / 총 31일 중</span>
+        </div>
+      </div>
+
+      <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+        <div id="paceProgressBar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 64.5%;"></div>
+      </div>
+
+      <div class="flex justify-between text-xs text-slate-600">
+        <span>변동지출 누적: <strong id="paceVarSpent" class="text-slate-900">₩516,100 (64.5%)</strong></span>
+        <span>목표: <strong id="paceBudgetTarget" class="text-slate-900">₩800,000</strong></span>
+      </div>
+    </section>
+
     <!-- 3. ✅ 월별 대시보드 고정지출 체크리스트 (구글 시트 실시간 양방향 연동) -->
     <section id="fixedChecklistSection" aria-label="월별 대시보드 고정지출 체크리스트" class="bg-white rounded-2xl p-5 border border-indigo-200/90 shadow-2xs space-y-3.5">
       <div class="flex items-center justify-between gap-2">
@@ -547,6 +580,11 @@
         .replace(/"/g, '&quot;');
     }
 
+    function setElText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
     function showToast(msg, isError = false) {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
@@ -571,9 +609,9 @@
       const list = mobileData.fixedChecklist || [];
       if (list.length === 0) {
         badge.textContent = '0 / 0 완료';
-        document.getElementById('fixedTotalAmt').textContent = '₩0';
-        document.getElementById('fixedPaidAmt').textContent = '₩0';
-        document.getElementById('fixedRemainAmt').textContent = '₩0';
+        setElText('fixedTotalAmt', '₩0');
+        setElText('fixedPaidAmt', '₩0');
+        setElText('fixedRemainAmt', '₩0');
         container.innerHTML = `
           <div class="text-center py-5 text-slate-400 bg-slate-50 rounded-xl">
             표시할 고정지출 체크리스트 항목이 없습니다. (상단 [동기화] 버튼을 눌러 주세요)
@@ -587,9 +625,9 @@
       const remainAmt = Math.max(0, totalAmt - paidAmt);
 
       badge.textContent = `${doneCount} / ${list.length} 완료`;
-      document.getElementById('fixedTotalAmt').textContent = formatKRW(totalAmt);
-      document.getElementById('fixedPaidAmt').textContent = formatKRW(paidAmt);
-      document.getElementById('fixedRemainAmt').textContent = formatKRW(remainAmt);
+      setElText('fixedTotalAmt', formatKRW(totalAmt));
+      setElText('fixedPaidAmt', formatKRW(paidAmt));
+      setElText('fixedRemainAmt', formatKRW(remainAmt));
 
       container.innerHTML = list.map((item, idx) => {
         const subParts = [];
@@ -639,7 +677,6 @@
         return;
       }
 
-      // 낙관적 UI 업데이트
       item.checked = nextChecked;
       renderFixedChecklist();
 
@@ -666,7 +703,6 @@
       }
     }
 
-    // 체크리스트 항목을 지출 내역 입력 모달로 바로 열거나 기록
     function recordFixedItemToTx(idx) {
       const item = (mobileData.fixedChecklist || [])[idx];
       if (!item) return;
@@ -689,43 +725,48 @@
         currentYear = Number(ymParsed[1]);
         currentMonth = Number(ymParsed[2]);
       }
-      document.getElementById('targetMonthTitle').textContent = `${currentYear}년 ${currentMonth}월`;
+      setElText('targetMonthTitle', `${currentYear}년 ${currentMonth}월`);
 
       // 1. 핵심 수지 요약
       const s = mobileData.summary;
-      document.getElementById('kpiIncome').textContent = formatKRW(s.income);
-      document.getElementById('kpiExpense').textContent = formatKRW(s.expense);
-      document.getElementById('kpiSavings').textContent = formatKRW(s.savings);
+      setElText('kpiIncome', formatKRW(s.income));
+      setElText('kpiExpense', formatKRW(s.expense));
+      setElText('kpiSavings', formatKRW(s.savings));
       const netFlowVal = s.income - s.expense - s.savings;
-      document.getElementById('kpiNetFlow').textContent = formatKRW(netFlowVal);
+      setElText('kpiNetFlow', formatKRW(netFlowVal));
 
       // 2. 오늘의 소비 페이스
-      const p = mobileData.pace;
+      const p = mobileData.pace || { budget: 800000, varSpent: 0, remDaysText: '-', dailyLimit: 0, statusText: '' };
       const pct = p.budget > 0 ? Math.min(100, (p.varSpent / p.budget) * 100) : 0;
-      document.getElementById('paceBudgetTarget').textContent = formatKRW(p.budget);
-      document.getElementById('paceVarSpent').textContent = `${formatKRW(p.varSpent)} (${pct.toFixed(1)}%)`;
-      document.getElementById('paceProgressBar').style.width = `${pct}%`;
-      document.getElementById('paceRemainingDays').textContent = p.remDaysText || '25일 / 31일';
-      document.getElementById('paceDailyLimit').innerHTML = `${formatKRW(p.dailyLimit)} <span class="text-xs font-medium text-slate-400">/ 일</span>`;
+      setElText('paceBudgetTarget', formatKRW(p.budget));
+      setElText('paceVarSpent', `${formatKRW(p.varSpent)} (${pct.toFixed(1)}%)`);
+      const paceBar = document.getElementById('paceProgressBar');
+      if (paceBar) paceBar.style.width = `${pct}%`;
+      setElText('paceRemainingDays', p.remDaysText || '25일 / 31일');
+      const dailyLimitEl = document.getElementById('paceDailyLimit');
+      if (dailyLimitEl) {
+        dailyLimitEl.innerHTML = `${formatKRW(p.dailyLimit)} <span class="text-xs font-medium text-slate-400">/ 일</span>`;
+      }
 
       const paceCard = document.getElementById('paceCard');
       const paceBadge = document.getElementById('paceStatusBadge');
-      const paceBar = document.getElementById('paceProgressBar');
-      if (pct >= 80) {
-        paceCard.className = 'bg-white rounded-2xl p-5 border-2 border-rose-200 shadow-2xs space-y-3.5';
-        paceBadge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800';
-        paceBadge.textContent = p.statusText || '🔴 긴축 필요';
-        paceBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
-      } else if (pct >= 45) {
-        paceCard.className = 'bg-white rounded-2xl p-5 border-2 border-amber-200 shadow-2xs space-y-3.5';
-        paceBadge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800';
-        paceBadge.textContent = p.statusText || '🟡 페이스 조절';
-        paceBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-300';
-      } else {
-        paceCard.className = 'bg-white rounded-2xl p-5 border-2 border-emerald-200 shadow-2xs space-y-3.5';
-        paceBadge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
-        paceBadge.textContent = p.statusText || '🟢 여유 있음';
-        paceBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+      if (paceCard && paceBadge && paceBar) {
+        if (pct >= 80) {
+          paceCard.className = 'bg-white rounded-2xl p-5 border-2 border-rose-200 shadow-2xs space-y-3.5';
+          paceBadge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800';
+          paceBadge.textContent = p.statusText || '🔴 긴축 필요';
+          paceBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
+        } else if (pct >= 45) {
+          paceCard.className = 'bg-white rounded-2xl p-5 border-2 border-amber-200 shadow-2xs space-y-3.5';
+          paceBadge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800';
+          paceBadge.textContent = p.statusText || '🟡 페이스 조절';
+          paceBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-300';
+        } else {
+          paceCard.className = 'bg-white rounded-2xl p-5 border-2 border-emerald-200 shadow-2xs space-y-3.5';
+          paceBadge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
+          paceBadge.textContent = p.statusText || '🟢 여유 있음';
+          paceBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+        }
       }
 
       // 3. 월별 대시보드 고정지출 체크리스트 렌더링
@@ -737,79 +778,84 @@
       const targetPct = sr.target <= 1 ? sr.target * 100 : sr.target;
       const barWidth = targetPct > 0 ? Math.min(100, (actualPct / targetPct) * 100) : 0;
 
-      document.getElementById('srStatusBadge').textContent = `목표 ${targetPct.toFixed(1)}%`;
-      document.getElementById('srActualPct').textContent = `${actualPct.toFixed(1)}%`;
-      document.getElementById('srSavedAmt').textContent = formatKRW(s.savings);
-      document.getElementById('srIncomeAmt').textContent = formatKRW(s.income);
-      document.getElementById('srBar').style.width = `${barWidth}%`;
-      document.getElementById('srComment').textContent = actualPct >= targetPct
+      setElText('srStatusBadge', `목표 ${targetPct.toFixed(1)}%`);
+      setElText('srActualPct', `${actualPct.toFixed(1)}%`);
+      setElText('srSavedAmt', formatKRW(s.savings));
+      setElText('srIncomeAmt', formatKRW(s.income));
+      const srBarEl = document.getElementById('srBar');
+      if (srBarEl) srBarEl.style.width = `${barWidth}%`;
+      setElText('srComment', actualPct >= targetPct
         ? `🏆 목표 선저축률(${targetPct.toFixed(1)}%)을 달성했습니다!`
-        : `목표 선저축률(${targetPct.toFixed(1)}%)까지 ${(targetPct - actualPct).toFixed(1)}%p 남았습니다.`;
+        : `목표 선저축률(${targetPct.toFixed(1)}%)까지 ${(targetPct - actualPct).toFixed(1)}%p 남았습니다.`);
 
       // 5. 카드 실적 트래커
       const cardContainer = document.getElementById('cardListContainer');
-      cardContainer.innerHTML = mobileData.cards.map(c => {
-        const target = 300000;
-        const cPct = Math.min(100, (c.spent / target) * 100).toFixed(1);
-        const isDone = c.spent >= target;
-        const rem = Math.max(0, target - c.spent);
-        return `
-          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-slate-900 truncate">${c.name}</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/80 text-slate-700'}">
-                ${isDone ? '✅ 달성' : `잔여 ${formatKRW(rem)}`}
-              </span>
+      if (cardContainer) {
+        cardContainer.innerHTML = mobileData.cards.map(c => {
+          const target = 300000;
+          const cPct = Math.min(100, (c.spent / target) * 100).toFixed(1);
+          const isDone = c.spent >= target;
+          const rem = Math.max(0, target - c.spent);
+          return `
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-900 truncate">${c.name}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/80 text-slate-700'}">
+                  ${isDone ? '✅ 달성' : `잔여 ${formatKRW(rem)}`}
+                </span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: ${cPct}%;"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500">
+                <span>누적 <strong class="text-slate-900">${formatKRW(c.spent)}</strong></span>
+                <span>기준 ₩300,000 (${cPct}%)</span>
+              </div>
             </div>
-            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-              <div class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: ${cPct}%;"></div>
-            </div>
-            <div class="flex justify-between text-[11px] text-slate-500">
-              <span>누적 <strong class="text-slate-900">${formatKRW(c.spent)}</strong></span>
-              <span>기준 ₩300,000 (${cPct}%)</span>
-            </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
 
       // 6. 순자산 현황
       const nw = mobileData.netWorth;
-      document.getElementById('nwNetWorth').textContent = formatKRW(nw.net);
-      document.getElementById('nwTotalAssets').textContent = formatKRW(nw.assets);
-      document.getElementById('nwTotalLiabilities').textContent = formatKRW(nw.liabilities);
+      setElText('nwNetWorth', formatKRW(nw.net));
+      setElText('nwTotalAssets', formatKRW(nw.assets));
+      setElText('nwTotalLiabilities', formatKRW(nw.liabilities));
 
       // 7. 카테고리별 지출 시각화 및 상세 보기 버튼 렌더링
       const catList = document.getElementById('categorySummaryList');
       const cats = [...mobileData.categories].sort((a, b) => b.amount - a.amount);
       const catSum = cats.reduce((acc, cur) => acc + cur.amount, 0);
-      document.getElementById('catTotalBadge').textContent = `합계 ${formatKRW(catSum || s.expense)}`;
+      setElText('catTotalBadge', `합계 ${formatKRW(catSum || s.expense)}`);
 
-      if (cats.length === 0) {
-        catList.innerHTML = `<p class="py-4 text-center text-slate-400">표시할 지출 카테고리가 없습니다.</p>`;
-      } else {
-        catList.innerHTML = cats.map((cat, idx) => {
-          const shareNum = catSum > 0 ? (cat.amount / catSum) * 100 : 0;
-          const shareStr = catSum > 0 ? shareNum.toFixed(1) + '%' : (cat.ratio || '0%');
-          const barColor = CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
-          return `
-            <button type="button" onclick="openCategoryDetailModal('${cat.name.replace(/'/g, "\\'")}')" class="w-full text-left bg-slate-50/80 hover:bg-teal-50/60 active:scale-[0.99] border border-slate-200/70 rounded-xl p-3 space-y-2 transition cursor-pointer group">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-extrabold text-slate-800 group-hover:text-teal-800 flex items-center gap-1.5">
-                  <span class="w-2.5 h-2.5 rounded-full ${barColor}"></span>
-                  <span>${cat.name}</span>
-                  <span class="text-[10px] text-slate-400 font-normal">›</span>
-                </span>
-                <div>
-                  <span class="font-extrabold text-slate-900">${formatKRW(cat.amount)}</span>
-                  <span class="text-[11px] text-slate-400 ml-1">(${shareStr})</span>
+      if (catList) {
+        if (cats.length === 0) {
+          catList.innerHTML = `<p class="py-4 text-center text-slate-400">표시할 지출 카테고리가 없습니다.</p>`;
+        } else {
+          catList.innerHTML = cats.map((cat, idx) => {
+            const shareNum = catSum > 0 ? (cat.amount / catSum) * 100 : 0;
+            const shareStr = catSum > 0 ? shareNum.toFixed(1) + '%' : (cat.ratio || '0%');
+            const barColor = CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
+            return `
+              <button type="button" onclick="openCategoryDetailModal('${cat.name.replace(/'/g, "\\'")}')" class="w-full text-left bg-slate-50/80 hover:bg-teal-50/60 active:scale-[0.99] border border-slate-200/70 rounded-xl p-3 space-y-2 transition cursor-pointer group">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-extrabold text-slate-800 group-hover:text-teal-800 flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full ${barColor}"></span>
+                    <span>${cat.name}</span>
+                    <span class="text-[10px] text-slate-400 font-normal">›</span>
+                  </span>
+                  <div>
+                    <span class="font-extrabold text-slate-900">${formatKRW(cat.amount)}</span>
+                    <span class="text-[11px] text-slate-400 ml-1">(${shareStr})</span>
+                  </div>
                 </div>
-              </div>
-              <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
-                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${Math.min(100, shareNum)}%;"></div>
-              </div>
-            </button>
-          `;
-        }).join('');
+                <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                  <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${Math.min(100, shareNum)}%;"></div>
+                </div>
+              </button>
+            `;
+          }).join('');
+        }
       }
 
       // 8. 당월 거래 내역 피드 렌더링
@@ -1087,7 +1133,6 @@
       catSelect.innerHTML = opts.map(c => `<option value="${c}">${c}</option>`).join('');
     }
 
-    // ✅ CORS 오류 없이 100% 확실하게 구글 시트에 기록/수정하는 GET 파라미터 방식 전송
     async function submitNewEntry(e) {
       e.preventDefault();
       const url = localStorage.getItem(STORAGE_KEY_URL) || '';
@@ -1247,7 +1292,6 @@
       }
     }
 
-    // 📅 이전 달(-1) / 다음 달(+1) 이동 함수
     function changeTargetMonth(delta) {
       let nextM = currentMonth + delta;
       let nextY = currentYear;
@@ -1261,7 +1305,7 @@
       currentYear = nextY;
       currentMonth = nextM;
       showAllTransactions = false;
-      document.getElementById('targetMonthTitle').textContent = `${currentYear}년 ${currentMonth}월`;
+      setElText('targetMonthTitle', `${currentYear}년 ${currentMonth}월`);
 
       const url = localStorage.getItem(STORAGE_KEY_URL) || '';
       if (!url) {
