@@ -12,11 +12,12 @@
   <meta name="apple-mobile-web-app-title" content="모바일 가계부" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#115e59" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23115e59'/%3E%3Ctext x='64' y='84' font-size='68' text-anchor='middle'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23115e59'/%3E%3Ctext x='90' y='118' font-size='96' text-anchor='middle'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23115e59'/%3E%3Ctext x='64' y='84' font-size='68' text-anchor='middle'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23115e59'/%3E%3Ctext x='90' y='118' font-size='96' text-anchor='middle'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E" />
 
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS & Chart.js -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Fonts: Pretendard & Noto Sans KR -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -258,22 +259,33 @@
       </div>
     </section>
 
-    <!-- 7. 📌 카테고리별 지출 요약 (시각화 막대 + 클릭 시 상세 내역 보기) -->
+    <!-- 7. 📌 카테고리별 지출 요약 (도넛 차트 단독 + 콤팩트 범례) -->
     <section aria-label="카테고리별 지출 요약" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-sm font-extrabold text-teal-800 flex items-center gap-1.5">
-            <span>📂</span>
+            <span>🍩</span>
             <span>카테고리별 지출 요약</span>
           </h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">항목을 터치하면 상세 소비 목록을 볼 수 있습니다</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">차트 조각이나 항목을 누르면 상세 내역이 열립니다</p>
         </div>
         <span id="catTotalBadge" class="text-xs font-bold text-slate-600">합계 ₩596,940</span>
       </div>
 
-      <div id="categorySummaryList" class="space-y-2 pt-1">
-        <!-- JS 렌더링 -->
+      <!-- 도넛 차트 단독 영역 (내장 콤팩트 범례 포함) -->
+      <div id="categoryPieWrap" class="relative w-full max-w-[340px] mx-auto">
+        <div class="relative w-52 h-52 mx-auto flex items-center justify-center">
+          <canvas id="categoryPieChart"></canvas>
+          <div id="pieCenterOverlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+            <span class="text-[10px] font-bold text-slate-400">총 지출</span>
+            <span id="pieCenterTotal" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 truncate max-w-full">₩596,940</span>
+          </div>
+        </div>
+        <!-- 초미니 2열 컬러 범례 (클릭 시 상세 내역 모달 오픈) -->
+        <div id="pieCompactLegend" class="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-3 pt-2.5 border-t border-slate-100"></div>
       </div>
+
+      <p id="categoryEmptyMsg" class="hidden py-4 text-center text-slate-400 text-xs">표시할 지출 카테고리가 없습니다.</p>
     </section>
 
     <!-- 8. 🧾 최근 거래 내역 피드 (기본 최근 5건 표시 + 전체 펼쳐보기 · 검색 · 수정/삭제) -->
@@ -509,11 +521,12 @@
     let currentMonth = 12;
     let pendingDeleteRow = null;
     let showAllTransactions = false;
+    let categoryPieChartInstance = null;
 
     // 📲 동적 PWA Web App Manifest 등록
     (function registerDynamicManifest() {
       try {
-        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23115e59'/%3E%3Ctext x='256' y='330' font-size='260' text-anchor='middle'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E";
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23115e59'/%3E%3Ctext x='256' y='330' font-size='260' text-anchor='middle'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E";
         const manifest = {
           name: '모바일 요약 가계부',
           short_name: '가계부',
@@ -562,6 +575,7 @@
         target: 0.40,
         targetDisp: '40.0%'
       },
+      settingCategories: [],
       categories: [
         { name: '기타지출', amount: 170000, ratio: '28.5%' },
         { name: '문화/여가', amount: 106200, ratio: '17.8%' },
@@ -577,11 +591,18 @@
 
     const CATEGORY_COLORS = [
       'bg-teal-500', 'bg-sky-500', 'bg-indigo-500', 'bg-amber-500',
-      'bg-rose-500', 'bg-emerald-500', 'bg-purple-500', 'bg-slate-500'
+      'bg-rose-500', 'bg-emerald-500', 'bg-purple-500', 'bg-orange-500',
+      'bg-cyan-500', 'bg-pink-500', 'bg-lime-600', 'bg-slate-500'
+    ];
+
+    const PIE_HEX_COLORS = [
+      '#14b8a6', '#0ea5e9', '#6366f1', '#f59e0b',
+      '#f43f5e', '#10b981', '#a855f7', '#f97316',
+      '#06b6d4', '#ec4899', '#65a30d', '#64748b'
     ];
 
     const ENTRY_CATEGORIES = {
-      '지출': ['식비', '생활/마트', '교통/차량', '쇼핑/패션', '문화/여가', '주거/통신', '의료/건강', '교육/자기계발', '경조사/회비', '고정지출', '기타지출'],
+      '지출': ['식비', '생활/마트', '차량/교통', '쇼핑/패션', '문화/여가', '주거/통신', '의료/건강', '교육/자기계발', '경조사/회비', '고정지출', '기타지출'],
       '수입': ['급여', '부수입/용돈', '금융/배당수익', '기타수입'],
       '저축': ['적금/예금', '주식/ETF투자', '연금/청약', '비상금저축']
     };
@@ -751,8 +772,94 @@
     }
 
     /* =====================================================================
-       대시보드 전체 렌더링
+       대시보드 전체 렌더링 (도넛 차트 단독 + 콤팩트 범례)
        ===================================================================== */
+    function renderCategoryPieChart(cats, catSum) {
+      const wrapEl = document.getElementById('categoryPieWrap');
+      const emptyEl = document.getElementById('categoryEmptyMsg');
+      const canvas = document.getElementById('categoryPieChart');
+      const legendEl = document.getElementById('pieCompactLegend');
+      if (!wrapEl || !canvas) return;
+
+      if (!cats || cats.length === 0) {
+        wrapEl.classList.add('hidden');
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        return;
+      }
+      wrapEl.classList.remove('hidden');
+      if (emptyEl) emptyEl.classList.add('hidden');
+      setElText('pieCenterTotal', formatKRW(catSum));
+
+      // 초미니 2열 컬러 범례 렌더링 (클릭 시 상세 내역 팝업)
+      if (legendEl) {
+        legendEl.innerHTML = cats.map((cat, idx) => {
+          const shareNum = catSum > 0 ? (cat.amount / catSum) * 100 : 0;
+          const shareStr = catSum > 0 ? shareNum.toFixed(0) + '%' : (cat.ratio || '0%');
+          const dotColor = CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
+          return `
+            <button type="button" onclick="openCategoryDetailModal('${cat.name.replace(/'/g, "\\'")}')"
+              class="flex items-center justify-between gap-1 text-left px-2 py-1 rounded-lg hover:bg-teal-50/70 active:scale-98 transition cursor-pointer min-w-0">
+              <span class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 ${dotColor}"></span>
+                <span class="text-[11px] font-bold text-slate-700 truncate">${escapeHtml(cat.name)}</span>
+              </span>
+              <span class="text-[11px] font-extrabold text-slate-500 shrink-0">${shareStr}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (typeof Chart === 'undefined') return;
+
+      if (categoryPieChartInstance) {
+        categoryPieChartInstance.destroy();
+        categoryPieChartInstance = null;
+      }
+
+      const labels = cats.map(c => c.name);
+      const dataValues = cats.map(c => Number(c.amount || 0));
+      const bgColors = cats.map((_, idx) => PIE_HEX_COLORS[idx % PIE_HEX_COLORS.length]);
+
+      categoryPieChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: dataValues,
+            backgroundColor: bgColors,
+            borderColor: '#ffffff',
+            borderWidth: 2,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          cutout: '62%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  const val = Number(ctx.raw || 0);
+                  const pct = catSum > 0 ? ((val / catSum) * 100).toFixed(1) : '0.0';
+                  return ` ${ctx.label}: ${formatKRW(val)} (${pct}%)`;
+                }
+              }
+            }
+          },
+          onClick: function(event, elements) {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              if (cats[idx]) {
+                openCategoryDetailModal(cats[idx].name);
+              }
+            }
+          }
+        }
+      });
+    }
+
     function renderMobileSummary() {
       // 0. 기준월 파싱 및 표시
       const tMonthStr = mobileData.targetMonth || `${currentYear}년 ${currentMonth}월`;
@@ -778,7 +885,7 @@
       setElText('paceVarSpent', `${formatKRW(p.varSpent)} (${pct.toFixed(1)}%)`);
       const paceBar = document.getElementById('paceProgressBar');
       if (paceBar) paceBar.style.width = `${pct}%`;
-      setElText('paceRemainingDays', p.remDaysText || '25일 / 31일');
+      setElText('paceRemainingDays', p.remDaysText || '25일 / 총 31일');
       const dailyLimitEl = document.getElementById('paceDailyLimit');
       if (dailyLimitEl) {
         dailyLimitEl.innerHTML = `${formatKRW(p.dailyLimit)} <span class="text-xs font-medium text-slate-400">/ 일</span>`;
@@ -858,41 +965,11 @@
       setElText('nwTotalAssets', formatKRW(nw.assets));
       setElText('nwTotalLiabilities', formatKRW(nw.liabilities));
 
-      // 7. 카테고리별 지출 시각화 및 상세 보기 버튼 렌더링
-      const catList = document.getElementById('categorySummaryList');
+      // 7. 카테고리별 지출 요약 (도넛 차트 단독 + 콤팩트 범례)
       const cats = [...mobileData.categories].sort((a, b) => b.amount - a.amount);
       const catSum = cats.reduce((acc, cur) => acc + cur.amount, 0);
       setElText('catTotalBadge', `합계 ${formatKRW(catSum || s.expense)}`);
-
-      if (catList) {
-        if (cats.length === 0) {
-          catList.innerHTML = `<p class="py-4 text-center text-slate-400">표시할 지출 카테고리가 없습니다.</p>`;
-        } else {
-          catList.innerHTML = cats.map((cat, idx) => {
-            const shareNum = catSum > 0 ? (cat.amount / catSum) * 100 : 0;
-            const shareStr = catSum > 0 ? shareNum.toFixed(1) + '%' : (cat.ratio || '0%');
-            const barColor = CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
-            return `
-              <button type="button" onclick="openCategoryDetailModal('${cat.name.replace(/'/g, "\\'")}')" class="w-full text-left bg-slate-50/80 hover:bg-teal-50/60 active:scale-[0.99] border border-slate-200/70 rounded-xl p-3 space-y-2 transition cursor-pointer group">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="font-extrabold text-slate-800 group-hover:text-teal-800 flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full ${barColor}"></span>
-                    <span>${cat.name}</span>
-                    <span class="text-[10px] text-slate-400 font-normal">›</span>
-                  </span>
-                  <div>
-                    <span class="font-extrabold text-slate-900">${formatKRW(cat.amount)}</span>
-                    <span class="text-[11px] text-slate-400 ml-1">(${shareStr})</span>
-                  </div>
-                </div>
-                <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
-                  <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${Math.min(100, shareNum)}%;"></div>
-                </div>
-              </button>
-            `;
-          }).join('');
-        }
-      }
+      renderCategoryPieChart(cats, catSum || s.expense);
 
       // 8. 당월 거래 내역 피드 렌더링
       renderTransactionFeed();
@@ -1167,7 +1244,10 @@
       btnSav.className = type === '저축' ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-emerald-600 shadow-2xs transition cursor-pointer' : baseInactive;
 
       const catSelect = document.getElementById('entryCategory');
-      const opts = ENTRY_CATEGORIES[type] || ENTRY_CATEGORIES['지출'];
+      let opts = ENTRY_CATEGORIES[type] || ENTRY_CATEGORIES['지출'];
+      if (type === '지출' && Array.isArray(mobileData.settingCategories) && mobileData.settingCategories.length > 0) {
+        opts = Array.from(new Set([...mobileData.settingCategories, ...ENTRY_CATEGORIES['지출']]));
+      }
       catSelect.innerHTML = opts.map(c => `<option value="${c}">${c}</option>`).join('');
     }
 
@@ -1310,6 +1390,7 @@
             cards: Array.isArray(json.cards) && json.cards.length ? json.cards : mobileData.cards,
             netWorth: json.netWorth || mobileData.netWorth,
             savingsRate: json.savingsRate || mobileData.savingsRate,
+            settingCategories: Array.isArray(json.settingCategories) ? json.settingCategories : [],
             categories: Array.isArray(json.categories) ? json.categories : mobileData.categories,
             transactions: Array.isArray(json.transactions) ? json.transactions : mobileData.transactions,
             fixedChecklist: Array.isArray(json.fixedChecklist) ? json.fixedChecklist : []
