@@ -121,46 +121,44 @@
       </div>
     </section>
 
-    <!-- 2. 🚦 오늘의 소비 페이스 (일일 권장 지출 한도) -->
-    <section id="paceCard" aria-label="오늘의 소비 페이스" class="bg-white rounded-2xl p-5 border-2 border-amber-200 shadow-2xs space-y-3.5">
+    <!-- 3. ✅ 월별 대시보드 고정지출 체크리스트 (구글 시트 실시간 양방향 연동) -->
+    <section id="fixedChecklistSection" aria-label="월별 대시보드 고정지출 체크리스트" class="bg-white rounded-2xl p-5 border border-indigo-200/90 shadow-2xs space-y-3.5">
       <div class="flex items-center justify-between gap-2">
-        <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-          <span>🚦</span>
-          <span>오늘의 소비 페이스</span>
-        </h2>
-        <span id="paceStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">
-          🟡 페이스 조절 필요
-        </span>
+        <div class="flex items-center gap-1.5">
+          <h2 class="text-sm font-extrabold text-indigo-900 flex items-center gap-1.5">
+            <span>✅</span>
+            <span>고정지출 체크리스트</span>
+          </h2>
+          <span id="fixedCheckProgressBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">0 / 0 완료</span>
+        </div>
+        <span class="text-[11px] text-slate-400">월별 대시보드 연동</span>
       </div>
 
-      <!-- 하루 권장 지출액 강조 박스 -->
-      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 flex items-center justify-between">
-        <div>
-          <span class="text-xs font-semibold text-slate-500 block">오늘부터 하루 권장 지출 한도</span>
-          <span id="paceDailyLimit" class="text-2xl font-extrabold text-teal-700 mt-0.5 block">₩11,356 <span class="text-xs font-medium text-slate-400">/ 일</span></span>
+      <!-- 고정지출 완료 / 미납 요약 -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+          <span class="text-[11px] font-semibold text-slate-500 block">고정지출 총액</span>
+          <span id="fixedTotalAmt" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 block">₩0</span>
         </div>
-        <div class="text-right">
-          <span class="text-xs font-semibold text-slate-500 block">남은 일수</span>
-          <span id="paceRemainingDays" class="text-sm font-extrabold text-slate-800 mt-0.5 block">25일 / 31일</span>
+        <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-2.5">
+          <span class="text-[11px] font-semibold text-emerald-700 block">납부 완료</span>
+          <span id="fixedPaidAmt" class="text-xs sm:text-sm font-extrabold text-emerald-700 mt-0.5 block">₩0</span>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-2.5">
+          <span class="text-[11px] font-semibold text-amber-700 block">남은 예정액</span>
+          <span id="fixedRemainAmt" class="text-xs sm:text-sm font-extrabold text-amber-700 mt-0.5 block">₩0</span>
         </div>
       </div>
 
-      <div class="space-y-1.5 text-xs">
-        <div class="flex justify-between text-slate-600">
-          <span>월 변동지출 목표 예산</span>
-          <strong id="paceBudgetTarget" class="text-slate-900">₩800,000</strong>
-        </div>
-        <div class="flex justify-between text-slate-600">
-          <span>현재 변동지출 누적액</span>
-          <strong id="paceVarSpent" class="text-rose-600">₩516,100 (64.5%)</strong>
-        </div>
-        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-1">
-          <div id="paceProgressBar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 64.5%;"></div>
+      <!-- 체크리스트 목록 -->
+      <div id="fixedChecklistContainer" class="divide-y divide-slate-100 text-xs">
+        <div class="text-center py-5 text-slate-400 bg-slate-50 rounded-xl">
+          시트를 동기화하면 [월별 대시보드] 고정지출 체크리스트가 표시됩니다.
         </div>
       </div>
     </section>
 
-    <!-- 3. 💰 선저축·투자 비율 (Savings Rate) 게이지 -->
+    <!-- 4. 💰 선저축·투자 비율 (Savings Rate) 게이지 -->
     <section aria-label="선저축 투자 비율" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-extrabold text-teal-800 flex items-center gap-1.5">
@@ -190,7 +188,7 @@
       <p id="srComment" class="text-xs text-slate-500">목표 선저축률(40.0%)까지 0.6%p 남았습니다.</p>
     </section>
 
-    <!-- 4. 💳 주요 카드 실적 트래커 (전월 실적 달성) -->
+    <!-- 5. 💳 주요 카드 실적 트래커 (전월 실적 달성) -->
     <section aria-label="주요 카드 실적 트래커" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3.5">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-extrabold text-teal-800 flex items-center gap-1.5">
@@ -205,7 +203,7 @@
       </div>
     </section>
 
-    <!-- 5. 💎 이번 달 순자산 요약 -->
+    <!-- 6. 💎 이번 달 순자산 요약 -->
     <section aria-label="이번 달 순자산 요약" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-extrabold text-teal-800 flex items-center gap-1.5">
@@ -232,7 +230,7 @@
       </div>
     </section>
 
-    <!-- 6. 📌 카테고리별 지출 요약 (시각화 막대 + 클릭 시 상세 내역 보기) -->
+    <!-- 7. 📌 카테고리별 지출 요약 (시각화 막대 + 클릭 시 상세 내역 보기) -->
     <section aria-label="카테고리별 지출 요약" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3">
       <div class="flex items-center justify-between">
         <div>
@@ -250,7 +248,7 @@
       </div>
     </section>
 
-    <!-- 7. 🧾 최근 거래 내역 피드 (기본 최근 5건 표시 + 전체 펼쳐보기 · 검색 · 수정/삭제) -->
+    <!-- 8. 🧾 최근 거래 내역 피드 (기본 최근 5건 표시 + 전체 펼쳐보기 · 검색 · 수정/삭제) -->
     <section aria-label="최근 거래 내역 피드" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3.5">
       <div class="flex items-center justify-between">
         <div>
@@ -361,6 +359,12 @@
           </select>
         </div>
 
+        <!-- 비고 (선택) -->
+        <div>
+          <label for="entryRemarks" class="block text-xs font-bold text-slate-700 mb-1">비고 (선택)</label>
+          <input type="text" id="entryRemarks" placeholder="메모 또는 태그" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
         <button type="submit" id="entrySubmitBtn" class="w-full bg-teal-700 hover:bg-teal-800 active:scale-99 text-white text-sm font-extrabold py-3 rounded-xl shadow-sm transition cursor-pointer mt-2">
           💾 구글 시트에 저장하기
         </button>
@@ -448,6 +452,7 @@
 
   <script>
     const STORAGE_KEY_URL = 'mobile_summary_gas_url_v1';
+
     let currentYear = 2026;
     let currentMonth = 12;
     let pendingDeleteRow = null;
@@ -514,7 +519,8 @@
         { name: '경조사/회비', amount: 50000, ratio: '8.4%' },
         { name: '주거/통신', amount: 8640, ratio: '1.4%' }
       ],
-      transactions: []
+      transactions: [],
+      fixedChecklist: []
     };
 
     const CATEGORY_COLORS = [
@@ -523,7 +529,7 @@
     ];
 
     const ENTRY_CATEGORIES = {
-      '지출': ['식비', '생활/마트', '교통/차량', '쇼핑/패션', '문화/여가', '주거/통신', '의료/건강', '교육/자기계발', '경조사/회비', '기타지출'],
+      '지출': ['식비', '생활/마트', '교통/차량', '쇼핑/패션', '문화/여가', '주거/통신', '의료/건강', '교육/자기계발', '경조사/회비', '고정지출', '기타지출'],
       '수입': ['급여', '부수입/용돈', '금융/배당수익', '기타수입'],
       '저축': ['적금/예금', '주식/ETF투자', '연금/청약', '비상금저축']
     };
@@ -531,6 +537,14 @@
     function formatKRW(num) {
       const n = Math.round(Number(num || 0));
       return (n < 0 ? '-₩' : '₩') + Math.abs(n).toLocaleString('ko-KR');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function showToast(msg, isError = false) {
@@ -546,6 +560,127 @@
       }, 3200);
     }
 
+    /* =====================================================================
+       ✅ 월별 대시보드 고정지출 체크리스트 렌더링 및 양방향 토글
+       ===================================================================== */
+    function renderFixedChecklist() {
+      const container = document.getElementById('fixedChecklistContainer');
+      const badge = document.getElementById('fixedCheckProgressBadge');
+      if (!container || !badge) return;
+
+      const list = mobileData.fixedChecklist || [];
+      if (list.length === 0) {
+        badge.textContent = '0 / 0 완료';
+        document.getElementById('fixedTotalAmt').textContent = '₩0';
+        document.getElementById('fixedPaidAmt').textContent = '₩0';
+        document.getElementById('fixedRemainAmt').textContent = '₩0';
+        container.innerHTML = `
+          <div class="text-center py-5 text-slate-400 bg-slate-50 rounded-xl">
+            표시할 고정지출 체크리스트 항목이 없습니다. (상단 [동기화] 버튼을 눌러 주세요)
+          </div>`;
+        return;
+      }
+
+      const doneCount = list.filter(item => item.checked).length;
+      const totalAmt = list.reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
+      const paidAmt = list.filter(item => item.checked).reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
+      const remainAmt = Math.max(0, totalAmt - paidAmt);
+
+      badge.textContent = `${doneCount} / ${list.length} 완료`;
+      document.getElementById('fixedTotalAmt').textContent = formatKRW(totalAmt);
+      document.getElementById('fixedPaidAmt').textContent = formatKRW(paidAmt);
+      document.getElementById('fixedRemainAmt').textContent = formatKRW(remainAmt);
+
+      container.innerHTML = list.map((item, idx) => {
+        const subParts = [];
+        if (item.billingDay) subParts.push(item.billingDay);
+        if (item.method) subParts.push(item.method);
+        const subText = subParts.join(' · ');
+
+        return `
+          <div class="py-2.5 flex items-center justify-between gap-2.5">
+            <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none">
+              <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleFixedCheckItem(${idx}, this.checked)"
+                class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0" />
+              <div class="min-w-0">
+                <p class="font-extrabold truncate ${item.checked ? 'line-through text-slate-400' : 'text-slate-900'}">
+                  ${escapeHtml(item.name)}
+                </p>
+                ${subText ? `<p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(subText)}</p>` : ''}
+              </div>
+            </label>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-extrabold ${item.checked ? 'text-slate-400' : 'text-slate-900'}">${formatKRW(item.amount)}</span>
+              ${!item.checked ? `
+                <button type="button" onclick="recordFixedItemToTx(${idx})" title="거래내역에 지출 기록"
+                  class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[10px] transition cursor-pointer">
+                  + 기록
+                </button>` : `
+                <span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-[10px]">완료</span>`}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function toggleFixedCheckItem(idx, nextChecked) {
+      const item = (mobileData.fixedChecklist || [])[idx];
+      if (!item) return;
+
+      const url = localStorage.getItem(STORAGE_KEY_URL) || '';
+      if (!url) {
+        showToast('먼저 우측 상단 [⚙️ 연동]에서 웹 앱 URL을 연결해 주세요.', true);
+        renderFixedChecklist();
+        return;
+      }
+
+      if (!item.row || !item.checkCol) {
+        showToast('시트의 체크박스 열 위치를 찾지 못했습니다. Apps Script 새 버전 배포를 확인해 주세요.', true);
+        renderFixedChecklist();
+        return;
+      }
+
+      // 낙관적 UI 업데이트
+      item.checked = nextChecked;
+      renderFixedChecklist();
+
+      try {
+        const params = new URLSearchParams({
+          action: 'toggleFixedChecklist',
+          row: String(item.row),
+          col: String(item.checkCol),
+          checked: String(nextChecked),
+          t: String(Date.now())
+        });
+        const reqUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + params.toString();
+        const res = await fetch(reqUrl, { method: 'GET', redirect: 'follow' });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          showToast(nextChecked ? `✅ '${item.name}' 납부 완료 체크됨` : `↩️ '${item.name}' 체크 해제됨`);
+        } else {
+          throw new Error(json.message || '체크박스 동기화 실패');
+        }
+      } catch (err) {
+        item.checked = !nextChecked;
+        renderFixedChecklist();
+        showToast('❌ 체크 반영 실패: ' + err.message, true);
+      }
+    }
+
+    // 체크리스트 항목을 지출 내역 입력 모달로 바로 열거나 기록
+    function recordFixedItemToTx(idx) {
+      const item = (mobileData.fixedChecklist || [])[idx];
+      if (!item) return;
+      openEntryModal();
+      selectEntryType('지출');
+      document.getElementById('entryAmount').value = item.amount || '';
+      document.getElementById('entryCategory').value = '고정지출';
+      document.getElementById('entryDesc').value = item.name || '';
+      document.getElementById('entryRemarks').value = '[고정지출 체크리스트]';
+    }
+
+    /* =====================================================================
+       대시보드 전체 렌더링
+       ===================================================================== */
     function renderMobileSummary() {
       // 0. 기준월 파싱 및 표시
       const tMonthStr = mobileData.targetMonth || `${currentYear}년 ${currentMonth}월`;
@@ -593,7 +728,10 @@
         paceBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
       }
 
-      // 3. 선저축·투자 비율
+      // 3. 월별 대시보드 고정지출 체크리스트 렌더링
+      renderFixedChecklist();
+
+      // 4. 선저축·투자 비율
       const sr = mobileData.savingsRate;
       const actualPct = s.income > 0 ? (s.savings / s.income) * 100 : 0;
       const targetPct = sr.target <= 1 ? sr.target * 100 : sr.target;
@@ -608,7 +746,7 @@
         ? `🏆 목표 선저축률(${targetPct.toFixed(1)}%)을 달성했습니다!`
         : `목표 선저축률(${targetPct.toFixed(1)}%)까지 ${(targetPct - actualPct).toFixed(1)}%p 남았습니다.`;
 
-      // 4. 카드 실적 트래커
+      // 5. 카드 실적 트래커
       const cardContainer = document.getElementById('cardListContainer');
       cardContainer.innerHTML = mobileData.cards.map(c => {
         const target = 300000;
@@ -634,13 +772,13 @@
         `;
       }).join('');
 
-      // 5. 순자산 현황
+      // 6. 순자산 현황
       const nw = mobileData.netWorth;
       document.getElementById('nwNetWorth').textContent = formatKRW(nw.net);
       document.getElementById('nwTotalAssets').textContent = formatKRW(nw.assets);
       document.getElementById('nwTotalLiabilities').textContent = formatKRW(nw.liabilities);
 
-      // 6. 카테고리별 지출 시각화 및 상세 보기 버튼 렌더링
+      // 7. 카테고리별 지출 시각화 및 상세 보기 버튼 렌더링
       const catList = document.getElementById('categorySummaryList');
       const cats = [...mobileData.categories].sort((a, b) => b.amount - a.amount);
       const catSum = cats.reduce((acc, cur) => acc + cur.amount, 0);
@@ -674,7 +812,7 @@
         }).join('');
       }
 
-      // 7. 당월 거래 내역 피드 렌더링
+      // 8. 당월 거래 내역 피드 렌더링
       renderTransactionFeed();
     }
 
@@ -700,7 +838,8 @@
         const matchKeyword = !keyword
           || (tx.desc || '').toLowerCase().indexOf(keyword) !== -1
           || (tx.category || '').toLowerCase().indexOf(keyword) !== -1
-          || (tx.method || '').toLowerCase().indexOf(keyword) !== -1;
+          || (tx.method || '').toLowerCase().indexOf(keyword) !== -1
+          || (tx.note || '').toLowerCase().indexOf(keyword) !== -1;
         return matchMethod && matchKeyword;
       });
 
@@ -713,7 +852,6 @@
         return;
       }
 
-      // 필터링 중이 아니고 전체 보기 상태가 아닐 때는 최근 5건만 표시
       const visibleItems = (isFiltering || showAllTransactions) ? filtered : filtered.slice(0, 5);
 
       if (expandWrap && expandBtn) {
@@ -727,46 +865,51 @@
         }
       }
 
-      listEl.innerHTML = visibleItems.map(tx => {
-        const typeColor = tx.type === '수입' ? 'text-sky-600' : (tx.type === '저축' ? 'text-emerald-600' : 'text-rose-600');
+      listEl.innerHTML = visibleItems.map((tx, idx) => {
+        const typeColor = tx.type === '수입' ? 'text-sky-600' : (tx.type && tx.type.indexOf('저축') !== -1 ? 'text-emerald-600' : 'text-rose-600');
         const typeBadge = tx.type === '수입'
           ? 'bg-sky-50 text-sky-700 border-sky-200'
-          : (tx.type === '저축' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200');
-        const hasRow = typeof tx.row === 'number' && tx.row > 0;
+          : (tx.type && tx.type.indexOf('저축') !== -1 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200');
+        const rowId = Number(tx.row || 0);
+        const noteHtml = tx.note ? `<span class="text-indigo-500 ml-1">${escapeHtml(tx.note)}</span>` : '';
 
         return `
           <div class="py-3 flex items-center justify-between gap-2.5">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
-                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${typeBadge} shrink-0">${tx.category || tx.type}</span>
-                <p class="font-extrabold text-slate-900 truncate">${tx.desc || tx.category || '내역 없음'}</p>
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${typeBadge} shrink-0">${escapeHtml(tx.category || tx.type)}</span>
+                <p class="font-extrabold text-slate-900 truncate">${escapeHtml(tx.desc || tx.category || '내역 없음')}</p>
               </div>
-              <p class="text-[11px] text-slate-400 mt-1">${tx.date || ''} · ${tx.method || '결제수단 미지정'}</p>
+              <p class="text-[11px] text-slate-400 mt-1">${tx.date || ''} · ${escapeHtml(tx.method || '결제수단 미지정')}${noteHtml}</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="font-extrabold text-sm ${typeColor}">${formatKRW(tx.amount)}</span>
-              ${hasRow ? `
-                <div class="flex items-center gap-1">
-                  <button type="button" onclick="openEditTransaction(${tx.row})" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-800 flex items-center justify-center transition cursor-pointer" title="수정">✏️</button>
-                  <button type="button" onclick="askDeleteTransaction(${tx.row})" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 flex items-center justify-center transition cursor-pointer" title="삭제">🗑️</button>
-                </div>
-              ` : ''}
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="openEditTransaction(${rowId}, ${idx})" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-800 flex items-center justify-center transition cursor-pointer" title="수정">✏️</button>
+                <button type="button" onclick="askDeleteTransaction(${rowId}, ${idx})" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 flex items-center justify-center transition cursor-pointer" title="삭제">🗑️</button>
+              </div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function openEditTransaction(rowNum) {
-      const tx = (mobileData.transactions || []).find(t => Number(t.row) === Number(rowNum));
+    function openEditTransaction(rowNum, fallbackIdx = -1) {
+      let tx = (mobileData.transactions || []).find(t => Number(t.row) === Number(rowNum) && Number(rowNum) > 0);
+      if (!tx && fallbackIdx >= 0 && mobileData.transactions[fallbackIdx]) {
+        tx = mobileData.transactions[fallbackIdx];
+      }
       if (!tx) {
         showToast('수정할 거래 내역을 찾을 수 없습니다.', true);
+        return;
+      }
+      if (!tx.row || Number(tx.row) <= 0) {
+        showToast('⚠️ 시트 행 번호(row)가 없습니다. Apps Script를 최신 코드로 새 버전 배포해 주세요!', true);
         return;
       }
       document.getElementById('entryModalTitle').textContent = '✏️ 거래 내역 수정';
       document.getElementById('entryRowIndex').value = String(tx.row);
 
-      // 시트에 '저축·투자' 또는 '저축' 등으로 적혀 있어도 정확히 매핑
       let normalizedType = '지출';
       const rawType = String(tx.type || '').trim();
       if (rawType.indexOf('수입') !== -1) normalizedType = '수입';
@@ -788,6 +931,7 @@
       }
       document.getElementById('entryDate').value = tx.date || '';
       document.getElementById('entryDesc').value = tx.desc || '';
+      document.getElementById('entryRemarks').value = tx.note || '';
       if (tx.method) {
         const methodSelect = document.getElementById('entryMethod');
         const exists = Array.from(methodSelect.options).some(o => o.value === tx.method);
@@ -803,10 +947,17 @@
       document.getElementById('entryModal').classList.remove('hidden');
     }
 
-    function askDeleteTransaction(rowNum) {
-      const tx = (mobileData.transactions || []).find(t => t.row === rowNum);
+    function askDeleteTransaction(rowNum, fallbackIdx = -1) {
+      let tx = (mobileData.transactions || []).find(t => Number(t.row) === Number(rowNum) && Number(rowNum) > 0);
+      if (!tx && fallbackIdx >= 0 && mobileData.transactions[fallbackIdx]) {
+        tx = mobileData.transactions[fallbackIdx];
+      }
       if (!tx) return;
-      pendingDeleteRow = rowNum;
+      if (!tx.row || Number(tx.row) <= 0) {
+        showToast('⚠️ 시트 행 번호(row)가 없습니다. Apps Script를 최신 코드로 새 버전 배포해 주세요!', true);
+        return;
+      }
+      pendingDeleteRow = Number(tx.row);
       document.getElementById('deleteTargetDesc').textContent = `[${tx.date}] ${tx.desc || tx.category} (${formatKRW(tx.amount)}) 내역을 구글 시트에서 삭제합니다.`;
       document.getElementById('deleteConfirmModal').classList.remove('hidden');
     }
@@ -873,15 +1024,24 @@
           </div>
         `;
       } else {
-        listEl.innerHTML = items.map(item => `
-          <div class="py-3 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="font-extrabold text-slate-900 text-xs truncate">${item.desc || categoryName}</p>
-              <p class="text-[11px] text-slate-400 mt-0.5">${item.date || ''} · ${item.method || '결제수단 미지정'}</p>
+        listEl.innerHTML = items.map((item, idx) => {
+          const rowId = Number(item.row || 0);
+          return `
+            <div class="py-3 flex items-center justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <p class="font-extrabold text-slate-900 text-xs truncate">${escapeHtml(item.desc || categoryName)}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${item.date || ''} · ${escapeHtml(item.method || '결제수단 미지정')}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-extrabold text-rose-600 text-sm">${formatKRW(item.amount)}</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="closeCategoryDetailModal(); openEditTransaction(${rowId}, ${idx});" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-800 flex items-center justify-center transition cursor-pointer" title="수정">✏️</button>
+                  <button type="button" onclick="closeCategoryDetailModal(); askDeleteTransaction(${rowId}, ${idx});" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 flex items-center justify-center transition cursor-pointer" title="삭제">🗑️</button>
+                </div>
+              </div>
             </div>
-            <span class="font-extrabold text-rose-600 text-sm shrink-0">${formatKRW(item.amount)}</span>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       document.getElementById('categoryDetailModal').classList.remove('hidden');
@@ -901,6 +1061,7 @@
       document.getElementById('entryDate').value = `${yyyy}-${mm}-${dd}`;
       document.getElementById('entryAmount').value = '';
       document.getElementById('entryDesc').value = '';
+      document.getElementById('entryRemarks').value = '';
       document.getElementById('entrySubmitBtn').textContent = '💾 구글 시트에 저장하기';
       selectEntryType('지출');
       document.getElementById('entryModal').classList.remove('hidden');
@@ -941,7 +1102,8 @@
         category: document.getElementById('entryCategory').value,
         date: document.getElementById('entryDate').value,
         desc: document.getElementById('entryDesc').value.trim(),
-        method: document.getElementById('entryMethod').value
+        method: document.getElementById('entryMethod').value,
+        note: document.getElementById('entryRemarks').value.trim()
       };
 
       const btn = document.getElementById('entrySubmitBtn');
@@ -966,6 +1128,7 @@
           date: payload.date,
           desc: payload.desc,
           method: payload.method,
+          note: payload.note,
           t: String(Date.now())
         });
 
@@ -1063,7 +1226,8 @@
             netWorth: json.netWorth || mobileData.netWorth,
             savingsRate: json.savingsRate || mobileData.savingsRate,
             categories: Array.isArray(json.categories) ? json.categories : mobileData.categories,
-            transactions: Array.isArray(json.transactions) ? json.transactions : mobileData.transactions
+            transactions: Array.isArray(json.transactions) ? json.transactions : mobileData.transactions,
+            fixedChecklist: Array.isArray(json.fixedChecklist) ? json.fixedChecklist : []
           };
           renderMobileSummary();
           const nowStr = json.updatedAt || new Date().toLocaleTimeString('ko-KR');
