@@ -154,8 +154,8 @@
       </div>
     </section>
 
-    <!-- 3. ✅ 월별 대시보드 고정지출 체크리스트 (구글 시트 실시간 양방향 연동) -->
-    <section id="fixedChecklistSection" aria-label="월별 대시보드 고정지출 체크리스트" class="bg-white rounded-2xl p-5 border border-indigo-200/90 shadow-2xs space-y-3.5">
+    <!-- 3. ✅ 고정지출 체크리스트 슬림 요약 카드 (클릭 시 팝업 모달 오픈) -->
+    <section id="fixedChecklistSummaryCard" onclick="openFixedChecklistModal()" aria-label="고정지출 체크리스트 요약" class="bg-white hover:bg-indigo-50/30 active:scale-[0.99] rounded-2xl p-4 sm:p-5 border border-indigo-200/90 shadow-2xs space-y-3 transition cursor-pointer group">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
           <h2 class="text-sm font-extrabold text-indigo-900 flex items-center gap-1.5">
@@ -164,10 +164,12 @@
           </h2>
           <span id="fixedCheckProgressBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">0 / 0 완료</span>
         </div>
-        <span class="text-[11px] text-slate-400">월별 대시보드 연동</span>
+        <span class="inline-flex items-center gap-1 text-xs font-extrabold text-indigo-600 group-hover:text-indigo-800">
+          <span>체크리스트 열기</span>
+          <span>›</span>
+        </span>
       </div>
 
-      <!-- 고정지출 완료 / 미납 요약 -->
       <div class="grid grid-cols-3 gap-2 text-center">
         <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
           <span class="text-[11px] font-semibold text-slate-500 block">고정지출 총액</span>
@@ -180,13 +182,6 @@
         <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-2.5">
           <span class="text-[11px] font-semibold text-amber-700 block">남은 예정액</span>
           <span id="fixedRemainAmt" class="text-xs sm:text-sm font-extrabold text-amber-700 mt-0.5 block">₩0</span>
-        </div>
-      </div>
-
-      <!-- 체크리스트 목록 -->
-      <div id="fixedChecklistContainer" class="divide-y divide-slate-100 text-xs">
-        <div class="text-center py-5 text-slate-400 bg-slate-50 rounded-xl">
-          시트를 동기화하면 [월별 대시보드] 고정지출 체크리스트가 표시됩니다.
         </div>
       </div>
     </section>
@@ -333,9 +328,33 @@
   </button>
 
   <!-- ===================================================================== -->
+  <!-- MODAL 0: ✅ 고정지출 체크리스트 팝업 (바텀시트) 모달                   -->
+  <!-- ===================================================================== -->
+  <div id="fixedChecklistModal" onclick="if(event.target===this) closeFixedChecklistModal()" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-5 pb-3.5 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-base font-extrabold text-indigo-950">✅ 고정지출 체크리스트</h3>
+            <span id="fixedModalProgressBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">0 / 0 완료</span>
+          </div>
+          <p id="fixedModalSubtitle" class="text-xs text-slate-500 mt-0.5">납부 완료 ₩0 · 남은 예정액 ₩0</p>
+        </div>
+        <button onclick="closeFixedChecklistModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer">✕</button>
+      </div>
+
+      <div id="fixedChecklistContainer" class="p-5 overflow-y-auto divide-y divide-slate-100 text-xs">
+        <div class="text-center py-8 text-slate-400 bg-slate-50 rounded-xl">
+          시트를 동기화하면 [월별 대시보드] 고정지출 체크리스트가 표시됩니다.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL 1: ✍️ 간편 지출·수입·저축 내역 입력/수정 모달                   -->
   <!-- ===================================================================== -->
-  <div id="entryModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="entryModal" onclick="if(event.target===this) closeEntryModal()" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
@@ -408,7 +427,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 2: 📂 카테고리별 상세 소비 목록 모달                            -->
   <!-- ===================================================================== -->
-  <div id="categoryDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="categoryDetailModal" onclick="if(event.target===this) closeCategoryDetailModal()" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="p-5 pb-3.5 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div>
@@ -430,7 +449,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 3: ⚙️ 구글 시트 Apps Script 연동 모달                         -->
   <!-- ===================================================================== -->
-  <div id="syncModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="syncModal" onclick="if(event.target===this) closeSyncModal()" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
@@ -470,7 +489,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 4: 🗑️ 거래 내역 삭제 확인 모달                                 -->
   <!-- ===================================================================== -->
-  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="deleteConfirmModal" onclick="if(event.target===this) closeDeleteModal()" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
       <div class="space-y-1">
         <h3 class="text-base font-extrabold text-slate-900">🗑️ 거래 내역을 삭제할까요?</h3>
@@ -599,23 +618,34 @@
     }
 
     /* =====================================================================
-       ✅ 월별 대시보드 고정지출 체크리스트 렌더링 및 양방향 토글
+       ✅ 월별 대시보드 고정지출 체크리스트 팝업 모달 및 양방향 토글
        ===================================================================== */
+    function openFixedChecklistModal() {
+      renderFixedChecklist();
+      document.getElementById('fixedChecklistModal')?.classList.remove('hidden');
+    }
+
+    function closeFixedChecklistModal() {
+      document.getElementById('fixedChecklistModal')?.classList.add('hidden');
+    }
+
     function renderFixedChecklist() {
       const container = document.getElementById('fixedChecklistContainer');
-      const badge = document.getElementById('fixedCheckProgressBadge');
-      if (!container || !badge) return;
-
       const list = mobileData.fixedChecklist || [];
+
       if (list.length === 0) {
-        badge.textContent = '0 / 0 완료';
+        setElText('fixedCheckProgressBadge', '0 / 0 완료');
+        setElText('fixedModalProgressBadge', '0 / 0 완료');
         setElText('fixedTotalAmt', '₩0');
         setElText('fixedPaidAmt', '₩0');
         setElText('fixedRemainAmt', '₩0');
-        container.innerHTML = `
-          <div class="text-center py-5 text-slate-400 bg-slate-50 rounded-xl">
-            표시할 고정지출 체크리스트 항목이 없습니다. (상단 [동기화] 버튼을 눌러 주세요)
-          </div>`;
+        setElText('fixedModalSubtitle', '표시할 고정지출 항목이 없습니다');
+        if (container) {
+          container.innerHTML = `
+            <div class="text-center py-8 text-slate-400 bg-slate-50 rounded-xl">
+              표시할 고정지출 체크리스트 항목이 없습니다.<br/>상단 [동기화] 버튼을 눌러 시트 데이터를 불러오세요.
+            </div>`;
+        }
         return;
       }
 
@@ -624,10 +654,15 @@
       const paidAmt = list.filter(item => item.checked).reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
       const remainAmt = Math.max(0, totalAmt - paidAmt);
 
-      badge.textContent = `${doneCount} / ${list.length} 완료`;
+      const progressStr = `${doneCount} / ${list.length} 완료`;
+      setElText('fixedCheckProgressBadge', progressStr);
+      setElText('fixedModalProgressBadge', progressStr);
       setElText('fixedTotalAmt', formatKRW(totalAmt));
       setElText('fixedPaidAmt', formatKRW(paidAmt));
       setElText('fixedRemainAmt', formatKRW(remainAmt));
+      setElText('fixedModalSubtitle', `납부 완료 ${formatKRW(paidAmt)} · 남은 예정액 ${formatKRW(remainAmt)}`);
+
+      if (!container) return;
 
       container.innerHTML = list.map((item, idx) => {
         const subParts = [];
@@ -636,7 +671,7 @@
         const subText = subParts.join(' · ');
 
         return `
-          <div class="py-2.5 flex items-center justify-between gap-2.5">
+          <div class="py-3 flex items-center justify-between gap-2.5">
             <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none">
               <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleFixedCheckItem(${idx}, this.checked)"
                 class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0" />
@@ -651,10 +686,10 @@
               <span class="font-extrabold ${item.checked ? 'text-slate-400' : 'text-slate-900'}">${formatKRW(item.amount)}</span>
               ${!item.checked ? `
                 <button type="button" onclick="recordFixedItemToTx(${idx})" title="거래내역에 지출 기록"
-                  class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[10px] transition cursor-pointer">
+                  class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[11px] transition cursor-pointer">
                   + 기록
                 </button>` : `
-                <span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-[10px]">완료</span>`}
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-[11px]">완료</span>`}
             </div>
           </div>`;
       }).join('');
@@ -706,6 +741,7 @@
     function recordFixedItemToTx(idx) {
       const item = (mobileData.fixedChecklist || [])[idx];
       if (!item) return;
+      closeFixedChecklistModal();
       openEntryModal();
       selectEntryType('지출');
       document.getElementById('entryAmount').value = item.amount || '';
@@ -769,7 +805,7 @@
         }
       }
 
-      // 3. 월별 대시보드 고정지출 체크리스트 렌더링
+      // 3. 고정지출 체크리스트 요약 카드 & 모달 내용 갱신
       renderFixedChecklist();
 
       // 4. 선저축·투자 비율
