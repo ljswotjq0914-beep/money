@@ -90,27 +90,51 @@ function doGet(e) {
       if (colMethod === -1) colMethod = 6;
       if (colNote === -1) colNote = 7;
 
+      function columnToLetter(colNum) {
+        let letter = '';
+        let n = colNum;
+        while (n > 0) {
+          const rem = (n - 1) % 26;
+          letter = String.fromCharCode(65 + rem) + letter;
+          n = Math.floor((n - 1) / 26);
+        }
+        return letter;
+      }
+
+      const templateRow = (txSheet.getLastRow() >= headerRow + 3) ? (headerRow + 3) : (headerRow + 2);
+      const formatColCount = Math.max(8, colDate + 1, colYm + 1, colType + 1, colCat + 1, colDesc + 1, colAmt + 1, colMethod + 1, colNote + 1);
+      const dateColLetter = columnToLetter(colDate + 1);
+
+      function applyRowTemplate(targetRow) {
+        if (targetRow <= headerRow + 1 || targetRow === templateRow) return;
+        const srcRange = txSheet.getRange(templateRow, 1, 1, formatColCount);
+        const dstRange = txSheet.getRange(targetRow, 1, 1, formatColCount);
+        srcRange.copyTo(dstRange, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+        srcRange.copyTo(dstRange, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
+      }
+
       function writeItemToRow(targetRow, item) {
         const dateStr = item.date || '';
         const ymMatch = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
 
         let dateValue = dateStr;
-        let firstDayOfMonthValue = '';
 
         if (ymMatch) {
           const yearNum = Number(ymMatch[1]);
           const monthNum = Number(ymMatch[2]);
           const dayNum = Number(ymMatch[3]);
           dateValue = new Date(yearNum, monthNum - 1, dayNum);
-          firstDayOfMonthValue = new Date(yearNum, monthNum - 1, 1);
         }
+
+        // 기준 행의 셀 서식 및 데이터 유효성 검사(드롭다운) 상속
+        applyRowTemplate(targetRow);
 
         txSheet.getRange(targetRow, colDate + 1).setValue(dateValue);
 
+        // B열(년월)은 항상 A열 날짜 연동 수식으로 유지 (대시보드 SUMIFS $C$3 기준과 일치)
         const ymCell = txSheet.getRange(targetRow, colYm + 1);
-        if (!ymCell.getFormula()) {
-          ymCell.setValue(firstDayOfMonthValue);
-        }
+        const ymFormula = `=IF(${dateColLetter}${targetRow}="","",DATE(YEAR(${dateColLetter}${targetRow}),MONTH(${dateColLetter}${targetRow}),1))`;
+        ymCell.setFormula(ymFormula);
 
         txSheet.getRange(targetRow, colType + 1).setValue(item.type || '지출');
         txSheet.getRange(targetRow, colCat + 1).setValue(item.category || '기타지출');
@@ -345,56 +369,63 @@ function doGet(e) {
     const srTargetObj = findValueByLabels(['목표 선저축', '목표 비율']);
 
     // =========================================================================
-    // [개선] '설정' 시트에서 모든 지출 카테고리 목록 동적 추출
+    // [개선] '설정' 시트에서 수입·지출·저축 카테고리 및 결제수단 동적 추출
     // =========================================================================
-    const settingCategories = [];
+    const settingOptions = {
+      categories: {
+        '수입': [],
+        '지출': [],
+        '저축': []
+      },
+      methods: []
+    };
     const settingSheet = allSheets.find(sh => sh.getName().indexOf('설정') !== -1);
     if (settingSheet) {
       const sDisp = settingSheet.getDataRange().getDisplayValues();
-      let catHeaderRow = -1;
-      let colCatName = -1;
-      let colCatType = -1;
 
-      for (let r = 0; r < sDisp.length; r++) {
-        for (let c = 0; c < sDisp[r].length; c++) {
-          const h = String(sDisp[r][c] || '').replace(/\s+/g, '');
-          if (h === '지출카테고리' || h === '카테고리' || h === '분류명' || h === '카테고리명') {
-            catHeaderRow = r;
-            colCatName = c;
-            // 왼쪽 또는 오른쪽 인근 열에 '구분' 열이 있는지 확인
-            for (let nc = Math.max(0, c - 2); nc <= Math.min(sDisp[r].length - 1, c + 2); nc++) {
-              const nh = String(sDisp[r][nc] || '').replace(/\s+/g, '');
-              if (nh === '구분' || nh === '유형') colCatType = nc;
+      function extractSettingColumn(matcherFn) {
+        const list = [];
+        let foundRow = -1;
+        let foundCol = -1;
+        for (let r = 0; r < Math.min(10, sDisp.length); r++) {
+          for (let c = 0; c < sDisp[r].length; c++) {
+            const h = String(sDisp[r][c] || '').replace(/\s+/g, '');
+            if (matcherFn(h)) {
+              foundRow = r;
+              foundCol = c;
+              break;
             }
-            break;
           }
+          if (foundRow !== -1) break;
         }
-        if (catHeaderRow !== -1) break;
-      }
+        if (foundRow === -1 || foundCol === -1) return list;
 
-      if (catHeaderRow !== -1 && colCatName !== -1) {
-        for (let r = catHeaderRow + 1; r < sDisp.length; r++) {
-          const nameVal = String(sDisp[r][colCatName] || '').trim();
-          if (!nameVal) {
-            if (settingCategories.length > 0) break;
+        for (let r = foundRow + 1; r < sDisp.length; r++) {
+          const val = String(sDisp[r][foundCol] || '').trim();
+          if (!val) {
+            if (list.length > 0) break;
             continue;
           }
-          if (nameVal.indexOf('합계') !== -1 || nameVal.indexOf('총계') !== -1) break;
-          if (colCatType !== -1) {
-            const typeVal = String(sDisp[r][colCatType] || '').trim();
-            if (typeVal && typeVal !== '지출') continue;
-          }
-          if (settingCategories.indexOf(nameVal) === -1) {
-            settingCategories.push(nameVal);
+          if (val.indexOf('합계') !== -1 || val.indexOf('총계') !== -1) break;
+          if (list.indexOf(val) === -1) {
+            list.push(val);
           }
         }
+        return list;
       }
+
+      settingOptions.categories['수입'] = extractSettingColumn(h => h === '수입카테고리');
+      settingOptions.categories['지출'] = extractSettingColumn(h => h === '지출카테고리' || h === '카테고리' || h === '분류명' || h === '카테고리명');
+      settingOptions.categories['저축'] = extractSettingColumn(h => h === '저축카테고리' || h === '저축·투자카테고리' || h === '투자카테고리');
+      settingOptions.methods = extractSettingColumn(h => h === '결제수단' || h === '결제수단목록');
     }
+
+    const settingCategories = settingOptions.categories['지출'];
 
     // 기본 카테고리 + '설정' 시트에서 읽은 모든 지출 카테고리 통합 (중복 제거)
     const defaultCatKeywords = [
-      '식비', '주거/통신', '교통/차량', '차량/교통', '쇼핑/패션', '문화/여가',
-      '의료/건강', '교육/자기계발', '경조사/회비', '생활/마트', '고정지출', '기타지출'
+      '식비', '카페/간식', '주거/통신', '생활/마트', '교통/차량', '문화/여가',
+      '쇼핑/패션', '의료/건강', '교육/자기계발', '경조사/회비', '기타지출'
     ];
     const allAllowedCategories = Array.from(new Set([...settingCategories, ...defaultCatKeywords]));
 
@@ -650,6 +681,7 @@ function doGet(e) {
         targetDisp: srTargetObj ? srTargetObj.dispC : '40.0%'
       },
       settingCategories: settingCategories,
+      settingOptions: settingOptions,
       categories: categories,
       transactions: transactions,
       fixedChecklist: fixedChecklist

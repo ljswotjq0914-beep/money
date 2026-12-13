@@ -311,9 +311,13 @@
           <select id="txMethodFilter" onchange="renderTransactionFeed()" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
             <option value="ALL">전체 결제수단</option>
             <option value="삼성카드 taptap S">삼성카드 taptap S</option>
-            <option value="DA@카드의정석(Discount All)+">DA@카드의정석+</option>
-            <option value="체크카드/계좌이체">체크카드/계좌이체</option>
-            <option value="현금/페이">현금/페이</option>
+            <option value="DA@카드의정석(Discount All)+">DA@카드의정석(Discount All)+</option>
+            <option value="MG새마을금고">MG새마을금고</option>
+            <option value="우리은행">우리은행</option>
+            <option value="체크카드">체크카드</option>
+            <option value="간편결제">간편결제</option>
+            <option value="현금">현금</option>
+            <option value="계좌이체">계좌이체</option>
           </select>
         </div>
       </div>
@@ -418,8 +422,12 @@
           <select id="entryMethod" class="w-full text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
             <option value="삼성카드 taptap S">삼성카드 taptap S</option>
             <option value="DA@카드의정석(Discount All)+">DA@카드의정석(Discount All)+</option>
-            <option value="체크카드/계좌이체">체크카드 / 계좌이체</option>
-            <option value="현금/페이">현금 / 간편페이</option>
+            <option value="MG새마을금고">MG새마을금고</option>
+            <option value="우리은행">우리은행</option>
+            <option value="체크카드">체크카드</option>
+            <option value="간편결제">간편결제</option>
+            <option value="현금">현금</option>
+            <option value="계좌이체">계좌이체</option>
           </select>
         </div>
 
@@ -576,6 +584,14 @@
         targetDisp: '40.0%'
       },
       settingCategories: [],
+      settingOptions: {
+        categories: {
+          '수입': [],
+          '지출': [],
+          '저축': []
+        },
+        methods: []
+      },
       categories: [
         { name: '기타지출', amount: 170000, ratio: '28.5%' },
         { name: '문화/여가', amount: 106200, ratio: '17.8%' },
@@ -602,10 +618,84 @@
     ];
 
     const ENTRY_CATEGORIES = {
-      '지출': ['식비', '생활/마트', '차량/교통', '쇼핑/패션', '문화/여가', '주거/통신', '의료/건강', '교육/자기계발', '경조사/회비', '고정지출', '기타지출'],
-      '수입': ['급여', '부수입/용돈', '금융/배당수익', '기타수입'],
-      '저축': ['적금/예금', '주식/ETF투자', '연금/청약', '비상금저축']
+      '지출': ['식비', '카페/간식', '주거/통신', '생활/마트', '교통/차량', '문화/여가', '쇼핑/패션', '의료/건강', '교육/자기계발', '경조사/회비', '기타지출'],
+      '수입': ['급여', '상여금', '부수입', '금융수입', '기타수입'],
+      '저축': ['예적금', '주식/펀드', '연금저축', '주택청약']
     };
+
+    const DEFAULT_PAYMENT_METHODS = [
+      '삼성카드 taptap S',
+      'DA@카드의정석(Discount All)+',
+      'MG새마을금고',
+      '우리은행',
+      '체크카드',
+      '간편결제',
+      '현금',
+      '계좌이체'
+    ];
+
+    function getCategoriesForType(type) {
+      const optCats = mobileData.settingOptions && mobileData.settingOptions.categories
+        ? mobileData.settingOptions.categories[type]
+        : null;
+      if (Array.isArray(optCats) && optCats.length > 0) {
+        return optCats;
+      }
+      if (type === '지출' && Array.isArray(mobileData.settingCategories) && mobileData.settingCategories.length > 0) {
+        return mobileData.settingCategories;
+      }
+      return ENTRY_CATEGORIES[type] || ENTRY_CATEGORIES['지출'];
+    }
+
+    function getPaymentMethods() {
+      const optMethods = mobileData.settingOptions && Array.isArray(mobileData.settingOptions.methods)
+        ? mobileData.settingOptions.methods
+        : [];
+      return optMethods.length > 0 ? optMethods : DEFAULT_PAYMENT_METHODS;
+    }
+
+    function renderPaymentMethodOptions() {
+      const methods = getPaymentMethods();
+
+      const entrySelect = document.getElementById('entryMethod');
+      if (entrySelect) {
+        const prevVal = entrySelect.value;
+        entrySelect.innerHTML = methods.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+        if (prevVal && methods.includes(prevVal)) {
+          entrySelect.value = prevVal;
+        }
+      }
+
+      const filterSelect = document.getElementById('txMethodFilter');
+      if (filterSelect) {
+        const prevFilter = filterSelect.value || 'ALL';
+        filterSelect.innerHTML = `<option value="ALL">전체 결제수단</option>` +
+          methods.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+        filterSelect.value = (prevFilter === 'ALL' || methods.includes(prevFilter)) ? prevFilter : 'ALL';
+      }
+    }
+
+    function guessFixedExpenseCategory(itemName, availableCats) {
+      const name = String(itemName || '').toLowerCase();
+      const pick = (candidate) => availableCats.includes(candidate) ? candidate : null;
+
+      if (/통신|kt|skt|lg|인터넷|케어|관리비|월세|전기|가스|수도/.test(name)) {
+        return pick('주거/통신') || pick('기타지출') || availableCats[0] || '기타지출';
+      }
+      if (/넷플릭스|유튜브|라프텔|구글|디즈니|티빙|웨이브|멜론|스포티파이|리디|ai/.test(name)) {
+        return pick('문화/여가') || pick('기타지출') || availableCats[0] || '기타지출';
+      }
+      if (/쿠팡|컬리|마트|생필품/.test(name)) {
+        return pick('생활/마트') || pick('기타지출') || availableCats[0] || '기타지출';
+      }
+      if (/보험|병원|의료|약국|건강/.test(name)) {
+        return pick('의료/건강') || pick('기타지출') || availableCats[0] || '기타지출';
+      }
+      if (/회비|기부|후원|어린이재단|경조/.test(name)) {
+        return pick('경조사/회비') || pick('기타지출') || availableCats[0] || '기타지출';
+      }
+      return pick('기타지출') || availableCats[0] || '기타지출';
+    }
 
     function formatKRW(num) {
       const n = Math.round(Number(num || 0));
@@ -765,10 +855,20 @@
       closeFixedChecklistModal();
       openEntryModal();
       selectEntryType('지출');
+      const availableCats = getCategoriesForType('지출');
+      const matchedCat = guessFixedExpenseCategory(item.name, availableCats);
       document.getElementById('entryAmount').value = item.amount || '';
-      document.getElementById('entryCategory').value = '고정지출';
+      document.getElementById('entryCategory').value = matchedCat;
       document.getElementById('entryDesc').value = item.name || '';
       document.getElementById('entryRemarks').value = '[고정지출 체크리스트]';
+      if (item.method) {
+        const methodSelect = document.getElementById('entryMethod');
+        const methods = getPaymentMethods();
+        const exactMatch = methods.find(m => m === item.method) || methods.find(m => m.includes(item.method) || item.method.includes(m));
+        if (methodSelect && exactMatch) {
+          methodSelect.value = exactMatch;
+        }
+      }
     }
 
     /* =====================================================================
@@ -971,7 +1071,8 @@
       setElText('catTotalBadge', `합계 ${formatKRW(catSum || s.expense)}`);
       renderCategoryPieChart(cats, catSum || s.expense);
 
-      // 8. 당월 거래 내역 피드 렌더링
+      // 8. 설정 시트 기준 결제수단 드롭다운 동기화 및 당월 거래 내역 피드 렌더링
+      renderPaymentMethodOptions();
       renderTransactionFeed();
     }
 
@@ -1244,11 +1345,8 @@
       btnSav.className = type === '저축' ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-emerald-600 shadow-2xs transition cursor-pointer' : baseInactive;
 
       const catSelect = document.getElementById('entryCategory');
-      let opts = ENTRY_CATEGORIES[type] || ENTRY_CATEGORIES['지출'];
-      if (type === '지출' && Array.isArray(mobileData.settingCategories) && mobileData.settingCategories.length > 0) {
-        opts = Array.from(new Set([...mobileData.settingCategories, ...ENTRY_CATEGORIES['지출']]));
-      }
-      catSelect.innerHTML = opts.map(c => `<option value="${c}">${c}</option>`).join('');
+      const opts = getCategoriesForType(type);
+      catSelect.innerHTML = opts.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     }
 
     async function submitNewEntry(e) {
@@ -1391,6 +1489,14 @@
             netWorth: json.netWorth || mobileData.netWorth,
             savingsRate: json.savingsRate || mobileData.savingsRate,
             settingCategories: Array.isArray(json.settingCategories) ? json.settingCategories : [],
+            settingOptions: (json.settingOptions && typeof json.settingOptions === 'object') ? {
+              categories: {
+                '수입': Array.isArray(json.settingOptions.categories && json.settingOptions.categories['수입']) ? json.settingOptions.categories['수입'] : [],
+                '지출': Array.isArray(json.settingOptions.categories && json.settingOptions.categories['지출']) ? json.settingOptions.categories['지출'] : [],
+                '저축': Array.isArray(json.settingOptions.categories && json.settingOptions.categories['저축']) ? json.settingOptions.categories['저축'] : []
+              },
+              methods: Array.isArray(json.settingOptions.methods) ? json.settingOptions.methods : []
+            } : mobileData.settingOptions,
             categories: Array.isArray(json.categories) ? json.categories : mobileData.categories,
             transactions: Array.isArray(json.transactions) ? json.transactions : mobileData.transactions,
             fixedChecklist: Array.isArray(json.fixedChecklist) ? json.fixedChecklist : []
