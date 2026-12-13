@@ -43,7 +43,7 @@
         <span class="text-lg">📱</span>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">모바일 요약 가계부</h1>
-          <p id="syncSubLabel" class="text-[11px] text-teal-200 truncate">기준: 2026년 12월 · 스냅샷 표시 중</p>
+          <p id="syncSubLabel" class="text-[11px] text-teal-200 truncate">시트 데이터 동기화 대기 중</p>
         </div>
       </div>
 
@@ -81,7 +81,7 @@
       </div>
       <span id="connectionBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
         <span id="connectionDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-        <span id="connectionText">기본 데이터</span>
+        <span id="connectionText">연동 대기 중</span>
       </span>
     </div>
 
@@ -99,25 +99,25 @@
         <!-- 총 수입 -->
         <div class="bg-sky-50/70 border border-sky-100 rounded-xl p-3.5">
           <span class="text-xs font-semibold text-sky-800 block">총 수입</span>
-          <span id="kpiIncome" class="text-lg font-extrabold text-sky-700 mt-0.5 block">₩46,175</span>
+          <span id="kpiIncome" class="text-lg font-extrabold text-sky-700 mt-0.5 block">₩0</span>
         </div>
 
         <!-- 총 지출 -->
         <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3.5">
           <span class="text-xs font-semibold text-rose-800 block">총 지출 (확정)</span>
-          <span id="kpiExpense" class="text-lg font-extrabold text-rose-700 mt-0.5 block">₩596,940</span>
+          <span id="kpiExpense" class="text-lg font-extrabold text-rose-700 mt-0.5 block">₩0</span>
         </div>
 
         <!-- 총 저축 -->
         <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-3.5">
           <span class="text-xs font-semibold text-emerald-800 block">총 저축·투자</span>
-          <span id="kpiSavings" class="text-lg font-extrabold text-emerald-700 mt-0.5 block">₩18,200</span>
+          <span id="kpiSavings" class="text-lg font-extrabold text-emerald-700 mt-0.5 block">₩0</span>
         </div>
 
         <!-- 순 여유 잔액 -->
         <div class="bg-slate-900 text-white rounded-xl p-3.5">
           <span class="text-xs font-semibold text-slate-300 block">순 수지 (수입-지출-저축)</span>
-          <span id="kpiNetFlow" class="text-lg font-extrabold text-white mt-0.5 block">-₩568,965</span>
+          <span id="kpiNetFlow" class="text-lg font-extrabold text-white mt-0.5 block">₩0</span>
         </div>
       </div>
     </section>
@@ -129,29 +129,29 @@
           <span>🚦</span>
           <span>오늘의 소비 페이스</span>
         </h2>
-        <span id="paceStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">
-          🟡 페이스 조절 필요
+        <span id="paceStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-600">
+          동기화 대기
         </span>
       </div>
 
       <div class="flex items-end justify-between">
         <div>
           <span class="text-xs text-slate-500 block">오늘 하루 권장 지출 한도</span>
-          <span id="paceDailyLimit" class="text-2xl font-extrabold text-slate-900">₩11,356 <span class="text-xs font-medium text-slate-400">/ 일</span></span>
+          <span id="paceDailyLimit" class="text-2xl font-extrabold text-slate-900">₩0 <span class="text-xs font-medium text-slate-400">/ 일</span></span>
         </div>
         <div class="text-right">
           <span class="text-[11px] text-slate-400 block">남은 일수</span>
-          <span id="paceRemainingDays" class="text-xs font-extrabold text-slate-700">25일 / 총 31일 중</span>
+          <span id="paceRemainingDays" class="text-xs font-extrabold text-slate-700">-</span>
         </div>
       </div>
 
       <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-        <div id="paceProgressBar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 64.5%;"></div>
+        <div id="paceProgressBar" class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
       </div>
 
       <div class="flex justify-between text-xs text-slate-600">
-        <span>변동지출 누적: <strong id="paceVarSpent" class="text-slate-900">₩516,100 (64.5%)</strong></span>
-        <span>목표: <strong id="paceBudgetTarget" class="text-slate-900">₩800,000</strong></span>
+        <span>변동지출 누적: <strong id="paceVarSpent" class="text-slate-900">₩0 (0.0%)</strong></span>
+        <span>목표: <strong id="paceBudgetTarget" class="text-slate-900">₩0</strong></span>
       </div>
     </section>
 
@@ -195,26 +195,26 @@
           <span>선저축·투자 비율 (Savings Rate)</span>
         </h2>
         <span id="srStatusBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
-          목표 40.0%
+          목표 0.0%
         </span>
       </div>
 
       <div class="flex items-end justify-between">
         <div>
           <span class="text-xs text-slate-500 block">실제 저축·투자 비율</span>
-          <span id="srActualPct" class="text-2xl font-extrabold text-emerald-600">39.4%</span>
+          <span id="srActualPct" class="text-2xl font-extrabold text-emerald-600">0.0%</span>
         </div>
         <div class="text-right text-xs text-slate-600">
-          <span>저축 <strong id="srSavedAmt" class="text-slate-900">₩18,200</strong></span>
+          <span>저축 <strong id="srSavedAmt" class="text-slate-900">₩0</strong></span>
           <span class="mx-1 text-slate-300">/</span>
-          <span>수입 <strong id="srIncomeAmt" class="text-slate-900">₩46,175</strong></span>
+          <span>수입 <strong id="srIncomeAmt" class="text-slate-900">₩0</strong></span>
         </div>
       </div>
 
       <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-        <div id="srBar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 98.5%;"></div>
+        <div id="srBar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
       </div>
-      <p id="srComment" class="text-xs text-slate-500">목표 선저축률(40.0%)까지 0.6%p 남았습니다.</p>
+      <p id="srComment" class="text-xs text-slate-500">시트를 동기화하면 선저축·투자 현황이 표시됩니다.</p>
     </section>
 
     <!-- 5. 💳 주요 카드 실적 트래커 (전월 실적 달성) -->
@@ -244,17 +244,17 @@
 
       <div class="bg-slate-900 text-white rounded-xl p-4 flex items-center justify-between">
         <span class="text-xs font-bold text-slate-300">순자산 (Net Worth)</span>
-        <span id="nwNetWorth" class="text-xl font-extrabold text-white">-₩3,284,840</span>
+        <span id="nwNetWorth" class="text-xl font-extrabold text-white">₩0</span>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 text-xs">
         <div class="bg-teal-50/70 border border-teal-100 rounded-xl p-3">
           <span class="text-teal-800 font-semibold block">총 자산</span>
-          <span id="nwTotalAssets" class="text-sm font-extrabold text-slate-900 mt-0.5 block">₩17,573,312</span>
+          <span id="nwTotalAssets" class="text-sm font-extrabold text-slate-900 mt-0.5 block">₩0</span>
         </div>
         <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3">
           <span class="text-rose-800 font-semibold block">총 부채</span>
-          <span id="nwTotalLiabilities" class="text-sm font-extrabold text-rose-700 mt-0.5 block">₩20,858,152</span>
+          <span id="nwTotalLiabilities" class="text-sm font-extrabold text-rose-700 mt-0.5 block">₩0</span>
         </div>
       </div>
     </section>
@@ -269,7 +269,7 @@
           </h2>
           <p class="text-[11px] text-slate-400 mt-0.5">차트 조각이나 항목을 누르면 상세 내역이 열립니다</p>
         </div>
-        <span id="catTotalBadge" class="text-xs font-bold text-slate-600">합계 ₩596,940</span>
+        <span id="catTotalBadge" class="text-xs font-bold text-slate-600">합계 ₩0</span>
       </div>
 
       <!-- 도넛 차트 단독 영역 (내장 콤팩트 범례 포함) -->
@@ -278,7 +278,7 @@
           <canvas id="categoryPieChart"></canvas>
           <div id="pieCenterOverlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6">
             <span class="text-[10px] font-bold text-slate-400">총 지출</span>
-            <span id="pieCenterTotal" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 truncate max-w-full">₩596,940</span>
+            <span id="pieCenterTotal" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 truncate max-w-full">₩0</span>
           </div>
         </div>
         <!-- 초미니 2열 컬러 범례 (클릭 시 상세 내역 모달 오픈) -->
@@ -481,28 +481,77 @@
 
       <!-- STEP 1: 웹 앱 URL 입력 -->
       <div class="bg-teal-50/80 border border-teal-200 rounded-2xl p-4 space-y-2.5">
-        <label for="gasUrlInput" class="block text-xs font-extrabold text-teal-900">
-          1단계: Google Apps Script 웹 앱 URL (`/exec`)
-        </label>
+        <div class="flex items-center justify-between gap-2">
+          <label for="gasUrlInput" class="block text-xs font-extrabold text-teal-900">
+            1단계: Google Apps Script 웹 앱 URL (`/exec`)
+          </label>
+          <span id="urlSourceBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 shrink-0">기본 내장됨</span>
+        </div>
         <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full text-xs bg-white border border-teal-300 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
 
         <div id="diagnosticAlert" class="hidden rounded-xl p-3 text-xs border leading-relaxed"></div>
 
         <div class="flex items-center justify-between pt-1">
-          <button onclick="clearGasUrl()" class="text-xs text-slate-500 hover:text-rose-600 underline cursor-pointer">초기화</button>
-          <button onclick="saveAndFetch()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs transition cursor-pointer">
+          <button type="button" onclick="resetToDefaultGasUrl()" class="text-xs text-slate-500 hover:text-teal-700 underline cursor-pointer">기본 URL 복원</button>
+          <button type="button" onclick="saveAndFetch()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs transition cursor-pointer">
             🔄 저장 및 바로 불러오기
           </button>
         </div>
       </div>
 
-      <!-- STEP 2: 안내 -->
+      <!-- STEP 2: PIN 보안 관리 -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-800">2단계: 기기 보안 PIN 관리</span>
+          <span id="pinStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">미입력</span>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          Apps Script의 <strong>프로젝트 설정(⚙️) → 스크립트 속성</strong>에 <code>APP_PIN</code>을 등록하면 이 기기에서 최초 1회 PIN 인증 후 자동 연동됩니다.
+        </p>
+        <div class="flex items-center gap-2 pt-0.5">
+          <button type="button" onclick="closeSyncModal(); openPinModal();" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white hover:bg-teal-50 text-teal-800 border border-teal-200 transition cursor-pointer">
+            🔐 PIN 입력 / 변경
+          </button>
+          <button type="button" onclick="lockAndClearPin()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
+            🔒 잠금(초기화)
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: 안내 -->
       <div class="space-y-1.5">
-        <span class="text-xs font-extrabold text-slate-800 block">2단계: Apps Script 배포 체크리스트</span>
+        <span class="text-xs font-extrabold text-slate-800 block">3단계: Apps Script 배포 체크리스트</span>
         <p class="text-[11px] text-slate-500 leading-relaxed">
           구글 시트 <strong>확장 프로그램 → Apps Script</strong>에서 코드를 수정하신 뒤 반드시 <strong>배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포</strong>(액세스 권한: <strong>모든 사용자</strong>)를 눌러주세요.
         </p>
       </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: 🔐 PIN 보안 인증 모달 (기기당 최초 1회 입력)                  -->
+  <!-- ===================================================================== -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">🔐 보안 PIN 입력</h3>
+          <p class="text-xs text-slate-500 mt-1">가계부 시트 연동을 위해 설정하신 PIN을 입력해 주세요. (이 기기에서 1회만 입력)</p>
+        </div>
+        <button type="button" onclick="closePinModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <form id="pinForm" onsubmit="submitPinUnlock(event)" class="space-y-3">
+        <div>
+          <label for="pinInput" class="sr-only">PIN 번호</label>
+          <input type="password" id="pinInput" autocomplete="current-password" required placeholder="PIN 번호 입력"
+            class="w-full text-center text-lg tracking-widest font-extrabold bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <p id="pinErrorMsg" class="hidden text-xs font-bold text-rose-600 text-center"></p>
+        <button type="submit" id="pinSubmitBtn" class="w-full bg-teal-700 hover:bg-teal-800 active:scale-99 text-white text-sm font-extrabold py-3 rounded-xl shadow-sm transition cursor-pointer">
+          🔓 확인 및 시트 연동
+        </button>
+      </form>
     </div>
   </div>
 
@@ -524,12 +573,81 @@
 
   <script>
     const STORAGE_KEY_URL = 'mobile_summary_gas_url_v1';
+    const STORAGE_KEY_PIN = 'mobile_summary_gas_pin_v1';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycby0xUoGW-fClaham6JLug2007Jq4lpj8_5wYXpBKm-oZKmutWXrVMbbwcQtoVCKEsg7tw/exec';
 
-    let currentYear = 2026;
-    let currentMonth = 12;
+    let currentYear = new Date().getFullYear();
+    let currentMonth = new Date().getMonth() + 1;
     let pendingDeleteRow = null;
     let showAllTransactions = false;
     let categoryPieChartInstance = null;
+
+    function getGasUrl() {
+      return (localStorage.getItem(STORAGE_KEY_URL) || '').trim() || DEFAULT_GAS_URL;
+    }
+
+    function getStoredPin() {
+      return (localStorage.getItem(STORAGE_KEY_PIN) || '').trim();
+    }
+
+    function buildApiUrl(baseUrl, paramsObj = {}) {
+      const params = new URLSearchParams();
+      Object.keys(paramsObj).forEach(k => {
+        if (paramsObj[k] !== undefined && paramsObj[k] !== null) {
+          params.set(k, String(paramsObj[k]));
+        }
+      });
+      const pin = getStoredPin();
+      if (pin) {
+        params.set('pin', pin);
+      }
+      params.set('t', String(Date.now()));
+      return baseUrl + (baseUrl.indexOf('?') === -1 ? '?' : '&') + params.toString();
+    }
+
+    function createEmptyMobileData() {
+      return {
+        targetMonth: `${currentYear}년 ${currentMonth}월`,
+        summary: {
+          income: 0,
+          expense: 0,
+          savings: 0,
+          netFlow: 0
+        },
+        pace: {
+          budget: 0,
+          varSpent: 0,
+          varRateText: '0.0%',
+          remDaysText: '-',
+          dailyLimit: 0,
+          statusText: '동기화 대기'
+        },
+        cards: [],
+        netWorth: {
+          net: 0,
+          assets: 0,
+          liabilities: 0
+        },
+        savingsRate: {
+          actual: 0,
+          actualDisp: '0.0%',
+          target: 0,
+          targetDisp: '0.0%'
+        },
+        settingCategories: [],
+        settingOptions: {
+          categories: {
+            '수입': [],
+            '지출': [],
+            '저축': []
+          },
+          methods: []
+        },
+        categories: [],
+        transactions: [],
+        fixedChecklist: []
+      };
+    }
 
     // 📲 동적 PWA Web App Manifest 등록
     (function registerDynamicManifest() {
@@ -552,58 +670,7 @@
       } catch (e) {}
     })();
 
-    let mobileData = {
-      targetMonth: '2026년 12월',
-      summary: {
-        income: 46175,
-        expense: 596940,
-        savings: 18200,
-        netFlow: -568965
-      },
-      pace: {
-        budget: 800000,
-        varSpent: 516100,
-        varRateText: '64.5%',
-        remDaysText: '25일 / 총 31일 중',
-        dailyLimit: 11356,
-        statusText: '🟡 페이스 조절 필요'
-      },
-      cards: [
-        { name: '삼성카드 taptap S', spent: 203540, status: '잔여 ₩96,460' },
-        { name: 'DA@카드의정석(Discount All)+', spent: 0, status: '잔여 ₩300,000' }
-      ],
-      netWorth: {
-        net: -3284840,
-        assets: 17573312,
-        liabilities: 20858152
-      },
-      savingsRate: {
-        actual: 0.394,
-        actualDisp: '39.4%',
-        target: 0.40,
-        targetDisp: '40.0%'
-      },
-      settingCategories: [],
-      settingOptions: {
-        categories: {
-          '수입': [],
-          '지출': [],
-          '저축': []
-        },
-        methods: []
-      },
-      categories: [
-        { name: '기타지출', amount: 170000, ratio: '28.5%' },
-        { name: '문화/여가', amount: 106200, ratio: '17.8%' },
-        { name: '식비', amount: 94200, ratio: '15.8%' },
-        { name: '교육/자기계발', amount: 83000, ratio: '13.9%' },
-        { name: '쇼핑/패션', amount: 69900, ratio: '11.7%' },
-        { name: '경조사/회비', amount: 50000, ratio: '8.4%' },
-        { name: '주거/통신', amount: 8640, ratio: '1.4%' }
-      ],
-      transactions: [],
-      fixedChecklist: []
-    };
+    let mobileData = createEmptyMobileData();
 
     const CATEGORY_COLORS = [
       'bg-teal-500', 'bg-sky-500', 'bg-indigo-500', 'bg-amber-500',
@@ -810,7 +877,7 @@
       const item = (mobileData.fixedChecklist || [])[idx];
       if (!item) return;
 
-      const url = localStorage.getItem(STORAGE_KEY_URL) || '';
+      const url = getGasUrl();
       if (!url) {
         showToast('먼저 우측 상단 [⚙️ 연동]에서 웹 앱 URL을 연결해 주세요.', true);
         renderFixedChecklist();
@@ -827,16 +894,20 @@
       renderFixedChecklist();
 
       try {
-        const params = new URLSearchParams({
+        const reqUrl = buildApiUrl(url, {
           action: 'toggleFixedChecklist',
-          row: String(item.row),
-          col: String(item.checkCol),
-          checked: String(nextChecked),
-          t: String(Date.now())
+          row: item.row,
+          col: item.checkCol,
+          checked: nextChecked
         });
-        const reqUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + params.toString();
         const res = await fetch(reqUrl, { method: 'GET', redirect: 'follow' });
         const json = await res.json();
+        if (json.status === 'unauthorized') {
+          item.checked = !nextChecked;
+          renderFixedChecklist();
+          handleUnauthorizedPin(json.message);
+          return;
+        }
         if (json.status === 'ok') {
           showToast(nextChecked ? `✅ '${item.name}' 납부 완료 체크됨` : `↩️ '${item.name}' 체크 해제됨`);
         } else {
@@ -979,13 +1050,13 @@
       setElText('kpiNetFlow', formatKRW(netFlowVal));
 
       // 2. 오늘의 소비 페이스
-      const p = mobileData.pace || { budget: 800000, varSpent: 0, remDaysText: '-', dailyLimit: 0, statusText: '' };
+      const p = mobileData.pace || { budget: 0, varSpent: 0, remDaysText: '-', dailyLimit: 0, statusText: '동기화 대기' };
       const pct = p.budget > 0 ? Math.min(100, (p.varSpent / p.budget) * 100) : 0;
       setElText('paceBudgetTarget', formatKRW(p.budget));
       setElText('paceVarSpent', `${formatKRW(p.varSpent)} (${pct.toFixed(1)}%)`);
       const paceBar = document.getElementById('paceProgressBar');
       if (paceBar) paceBar.style.width = `${pct}%`;
-      setElText('paceRemainingDays', p.remDaysText || '25일 / 총 31일');
+      setElText('paceRemainingDays', p.remDaysText || '-');
       const dailyLimitEl = document.getElementById('paceDailyLimit');
       if (dailyLimitEl) {
         dailyLimitEl.innerHTML = `${formatKRW(p.dailyLimit)} <span class="text-xs font-medium text-slate-400">/ 일</span>`;
@@ -994,7 +1065,12 @@
       const paceCard = document.getElementById('paceCard');
       const paceBadge = document.getElementById('paceStatusBadge');
       if (paceCard && paceBadge && paceBar) {
-        if (pct >= 80) {
+        if (p.budget <= 0) {
+          paceCard.className = 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3.5';
+          paceBadge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-600';
+          paceBadge.textContent = p.statusText || '동기화 대기';
+          paceBar.className = 'h-full bg-teal-500 rounded-full transition-all duration-300';
+        } else if (pct >= 80) {
           paceCard.className = 'bg-white rounded-2xl p-5 border-2 border-rose-200 shadow-2xs space-y-3.5';
           paceBadge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800';
           paceBadge.textContent = p.statusText || '🔴 긴축 필요';
@@ -1027,36 +1103,42 @@
       setElText('srIncomeAmt', formatKRW(s.income));
       const srBarEl = document.getElementById('srBar');
       if (srBarEl) srBarEl.style.width = `${barWidth}%`;
-      setElText('srComment', actualPct >= targetPct
-        ? `🏆 목표 선저축률(${targetPct.toFixed(1)}%)을 달성했습니다!`
-        : `목표 선저축률(${targetPct.toFixed(1)}%)까지 ${(targetPct - actualPct).toFixed(1)}%p 남았습니다.`);
+      setElText('srComment', targetPct <= 0
+        ? '시트를 동기화하면 선저축·투자 현황이 표시됩니다.'
+        : (actualPct >= targetPct
+          ? `🏆 목표 선저축률(${targetPct.toFixed(1)}%)을 달성했습니다!`
+          : `목표 선저축률(${targetPct.toFixed(1)}%)까지 ${(targetPct - actualPct).toFixed(1)}%p 남았습니다.`));
 
       // 5. 카드 실적 트래커
       const cardContainer = document.getElementById('cardListContainer');
       if (cardContainer) {
-        cardContainer.innerHTML = mobileData.cards.map(c => {
-          const target = 300000;
-          const cPct = Math.min(100, (c.spent / target) * 100).toFixed(1);
-          const isDone = c.spent >= target;
-          const rem = Math.max(0, target - c.spent);
-          return `
-            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-slate-900 truncate">${c.name}</span>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/80 text-slate-700'}">
-                  ${isDone ? '✅ 달성' : `잔여 ${formatKRW(rem)}`}
-                </span>
+        if (!mobileData.cards || mobileData.cards.length === 0) {
+          cardContainer.innerHTML = `<p class="py-4 text-center text-xs text-slate-400">시트를 동기화하면 카드 실적 현황이 표시됩니다.</p>`;
+        } else {
+          cardContainer.innerHTML = mobileData.cards.map(c => {
+            const target = 300000;
+            const cPct = Math.min(100, (c.spent / target) * 100).toFixed(1);
+            const isDone = c.spent >= target;
+            const rem = Math.max(0, target - c.spent);
+            return `
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/80 text-slate-700'}">
+                    ${isDone ? '✅ 달성' : `잔여 ${formatKRW(rem)}`}
+                  </span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: ${cPct}%;"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-500">
+                  <span>누적 <strong class="text-slate-900">${formatKRW(c.spent)}</strong></span>
+                  <span>기준 ₩300,000 (${cPct}%)</span>
+                </div>
               </div>
-              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                <div class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: ${cPct}%;"></div>
-              </div>
-              <div class="flex justify-between text-[11px] text-slate-500">
-                <span>누적 <strong class="text-slate-900">${formatKRW(c.spent)}</strong></span>
-                <span>기준 ₩300,000 (${cPct}%)</span>
-              </div>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
       }
 
       // 6. 순자산 현황
@@ -1230,7 +1312,7 @@
 
     async function executeDeleteTransaction() {
       if (!pendingDeleteRow) return;
-      const url = localStorage.getItem(STORAGE_KEY_URL) || '';
+      const url = getGasUrl();
       if (!url) {
         closeDeleteModal();
         showToast('먼저 [⚙️ 연동]에서 웹 앱 URL을 연결해 주세요.', true);
@@ -1242,14 +1324,17 @@
       btn.textContent = '삭제 중...';
 
       try {
-        const params = new URLSearchParams({
+        const reqUrl = buildApiUrl(url, {
           action: 'deleteTransaction',
-          row: String(pendingDeleteRow),
-          t: String(Date.now())
+          row: pendingDeleteRow
         });
-        const reqUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + params.toString();
         const res = await fetch(reqUrl, { method: 'GET', redirect: 'follow' });
         const json = await res.json();
+        if (json.status === 'unauthorized') {
+          closeDeleteModal();
+          handleUnauthorizedPin(json.message);
+          return;
+        }
         if (json.status === 'ok') {
           closeDeleteModal();
           showToast('🗑️ 거래 내역이 삭제되었습니다.');
@@ -1351,7 +1436,7 @@
 
     async function submitNewEntry(e) {
       e.preventDefault();
-      const url = localStorage.getItem(STORAGE_KEY_URL) || '';
+      const url = getGasUrl();
       const rowIndex = document.getElementById('entryRowIndex').value.trim();
       const isEdit = rowIndex !== '';
 
@@ -1380,26 +1465,27 @@
       }
 
       try {
-        const params = new URLSearchParams({
+        const requestUrl = buildApiUrl(url, {
           action: payload.action,
           row: payload.row,
           type: payload.type,
-          amount: String(payload.amount),
+          amount: payload.amount,
           category: payload.category,
           date: payload.date,
           desc: payload.desc,
           method: payload.method,
-          note: payload.note,
-          t: String(Date.now())
+          note: payload.note
         });
-
-        const requestUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + params.toString();
         const res = await fetch(requestUrl, { method: 'GET', redirect: 'follow' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
 
         const text = await res.text();
         const json = JSON.parse(text);
 
+        if (json.status === 'unauthorized') {
+          handleUnauthorizedPin(json.message);
+          return;
+        }
         if (json.status === 'ok') {
           closeEntryModal();
           showToast(isEdit ? '✅ 거래 내역이 수정되었습니다!' : `✅ '${json.savedSheet}' 시트에 저장 완료!`);
@@ -1415,7 +1501,7 @@
       }
     }
 
-    function setConnectionStatus(isLive, timeText) {
+    function setConnectionStatus(isLive, timeText, lockedMode = false) {
       const badge = document.getElementById('connectionBadge');
       const dot = document.getElementById('connectionDot');
       const text = document.getElementById('connectionText');
@@ -1427,12 +1513,84 @@
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
         text.textContent = '시트 실시간 연동됨';
         sub.textContent = `동기화 완료: ${timeText}`;
+      } else if (lockedMode) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200';
+        dot.className = 'w-2 h-2 rounded-full bg-indigo-500';
+        text.textContent = 'PIN 인증 필요';
+        sub.textContent = '🔐 보안 PIN 입력 후 실시간 연동됩니다';
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200';
         dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        text.textContent = '기본 데이터';
-        sub.textContent = '기준: 2026년 12월 · ⚙️ 연동 버튼으로 URL 연결';
+        text.textContent = '연동 대기 중';
+        sub.textContent = '상단 [동기화] 또는 ⚙️ 연동 설정을 확인해 주세요';
       }
+    }
+
+    function openPinModal(errorText = '') {
+      const errEl = document.getElementById('pinErrorMsg');
+      const inputEl = document.getElementById('pinInput');
+      if (errEl) {
+        if (errorText) {
+          errEl.textContent = errorText;
+          errEl.classList.remove('hidden');
+        } else {
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
+      }
+      if (inputEl) {
+        inputEl.value = '';
+      }
+      document.getElementById('pinModal')?.classList.remove('hidden');
+      setTimeout(() => inputEl?.focus(), 80);
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal')?.classList.add('hidden');
+    }
+
+    function handleUnauthorizedPin(message) {
+      const hadPin = Boolean(getStoredPin());
+      localStorage.removeItem(STORAGE_KEY_PIN);
+      setConnectionStatus(false, '', true);
+      const errMsg = hadPin ? (message || 'PIN 번호가 올바르지 않습니다. 다시 입력해 주세요.') : '';
+      showDiagnostic('🔐 <strong>PIN 인증 필요:</strong> 보안 PIN을 입력하면 시트 데이터를 불러옵니다.', false);
+      openPinModal(errMsg);
+    }
+
+    async function submitPinUnlock(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('pinInput');
+      const btn = document.getElementById('pinSubmitBtn');
+      const pinVal = (inputEl ? inputEl.value : '').trim();
+      if (!pinVal) return;
+
+      localStorage.setItem(STORAGE_KEY_PIN, pinVal);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 확인 중...';
+      }
+      try {
+        const ok = await fetchMobileSummary(true);
+        if (ok) {
+          closePinModal();
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '🔓 확인 및 시트 연동';
+        }
+      }
+    }
+
+    function lockAndClearPin() {
+      localStorage.removeItem(STORAGE_KEY_PIN);
+      mobileData = createEmptyMobileData();
+      renderMobileSummary();
+      setConnectionStatus(false, '', true);
+      closeSyncModal();
+      showToast('🔒 이 기기의 PIN 인증이 초기화되었습니다.');
+      openPinModal();
     }
 
     function showDiagnostic(html, ok) {
@@ -1446,21 +1604,23 @@
     }
 
     async function fetchMobileSummary(notify = false, targetYmParam = null) {
-      const url = localStorage.getItem(STORAGE_KEY_URL) || '';
+      const url = getGasUrl();
       if (!url) {
         setConnectionStatus(false);
         if (notify) showToast('연동된 시트 URL이 없습니다. ⚙️ 연동 버튼을 눌러 주세요.');
-        return;
+        return false;
       }
 
       const icon = document.getElementById('refreshIcon');
       if (icon) icon.classList.add('animate-spin');
 
       try {
-        let fetchUrl = url + (url.indexOf('?') === -1 ? '?t=' : '&t=') + Date.now();
+        const queryParams = {};
         if (targetYmParam) {
-          fetchUrl += `&targetYear=${targetYmParam.year}&targetMonth=${targetYmParam.month}`;
+          queryParams.targetYear = targetYmParam.year;
+          queryParams.targetMonth = targetYmParam.month;
         }
+        const fetchUrl = buildApiUrl(url, queryParams);
         const res = await fetch(fetchUrl, { method: 'GET', redirect: 'follow' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const text = await res.text();
@@ -1469,6 +1629,11 @@
           json = JSON.parse(text);
         } catch (parseErr) {
           throw new Error('응답이 JSON 형식이 아닙니다. Apps Script 배포 시 액세스 권한을 "모든 사용자"로 설정했는지 확인해 주세요.');
+        }
+
+        if (json.status === 'unauthorized') {
+          handleUnauthorizedPin(json.message);
+          return false;
         }
 
         if (json.status === 'error') {
@@ -1485,7 +1650,7 @@
               netFlow: Number(json.summary.netFlow || 0)
             },
             pace: json.pace || mobileData.pace,
-            cards: Array.isArray(json.cards) && json.cards.length ? json.cards : mobileData.cards,
+            cards: Array.isArray(json.cards) ? json.cards : [],
             netWorth: json.netWorth || mobileData.netWorth,
             savingsRate: json.savingsRate || mobileData.savingsRate,
             settingCategories: Array.isArray(json.settingCategories) ? json.settingCategories : [],
@@ -1497,8 +1662,8 @@
               },
               methods: Array.isArray(json.settingOptions.methods) ? json.settingOptions.methods : []
             } : mobileData.settingOptions,
-            categories: Array.isArray(json.categories) ? json.categories : mobileData.categories,
-            transactions: Array.isArray(json.transactions) ? json.transactions : mobileData.transactions,
+            categories: Array.isArray(json.categories) ? json.categories : [],
+            transactions: Array.isArray(json.transactions) ? json.transactions : [],
             fixedChecklist: Array.isArray(json.fixedChecklist) ? json.fixedChecklist : []
           };
           renderMobileSummary();
@@ -1507,6 +1672,7 @@
           const debugText = json.debugInfo ? `<br/><span class="text-[11px] text-teal-800">🔍 저축 탐색: ${json.debugInfo.savingsMatched}</span>` : '';
           showDiagnostic(`✅ <strong>\`📱 모바일 요약\` 시트 동기화 성공!</strong> (${nowStr})<br/>수입 ${formatKRW(mobileData.summary.income)} · 지출 ${formatKRW(mobileData.summary.expense)} · <strong>저축 ${formatKRW(mobileData.summary.savings)}</strong> 반영 완료${debugText}`, true);
           if (notify) showToast('📱 모바일 요약 시트 데이터를 최신으로 불러왔습니다!');
+          return true;
         } else {
           throw new Error('Apps Script 코드를 최신 버전으로 교체 후 "새 버전"으로 재배포해 주세요.');
         }
@@ -1514,6 +1680,7 @@
         setConnectionStatus(false);
         showDiagnostic(`❌ <strong>연동 실패:</strong> ${err.message}`, false);
         if (notify) showToast('연동 실패: ⚙️ 연동 창에서 오류 원인을 확인해 주세요.', true);
+        return false;
       } finally {
         if (icon) icon.classList.remove('animate-spin');
       }
@@ -1534,7 +1701,7 @@
       showAllTransactions = false;
       setElText('targetMonthTitle', `${currentYear}년 ${currentMonth}월`);
 
-      const url = localStorage.getItem(STORAGE_KEY_URL) || '';
+      const url = getGasUrl();
       if (!url) {
         showToast(`${currentYear}년 ${currentMonth}월 선택됨 (시트 연동 시 자동 집계됩니다)`);
         return;
@@ -1544,7 +1711,19 @@
     }
 
     function openSyncModal() {
-      document.getElementById('gasUrlInput').value = localStorage.getItem(STORAGE_KEY_URL) || '';
+      const customUrl = (localStorage.getItem(STORAGE_KEY_URL) || '').trim();
+      document.getElementById('gasUrlInput').value = customUrl || DEFAULT_GAS_URL;
+      setElText('urlSourceBadge', customUrl && customUrl !== DEFAULT_GAS_URL ? '사용자 지정' : '기본 내장됨');
+      const pinBadge = document.getElementById('pinStatusBadge');
+      if (pinBadge) {
+        if (getStoredPin()) {
+          pinBadge.textContent = '인증됨 (저장됨)';
+          pinBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          pinBadge.textContent = '미입력';
+          pinBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        }
+      }
       document.getElementById('syncModal').classList.remove('hidden');
     }
 
@@ -1558,23 +1737,27 @@
         showToast('웹 앱 URL(/exec)을 입력해 주세요.', true);
         return;
       }
-      localStorage.setItem(STORAGE_KEY_URL, val);
+      if (val === DEFAULT_GAS_URL) {
+        localStorage.removeItem(STORAGE_KEY_URL);
+      } else {
+        localStorage.setItem(STORAGE_KEY_URL, val);
+      }
+      setElText('urlSourceBadge', val === DEFAULT_GAS_URL ? '기본 내장됨' : '사용자 지정');
       fetchMobileSummary(true);
     }
 
-    function clearGasUrl() {
+    function resetToDefaultGasUrl() {
       localStorage.removeItem(STORAGE_KEY_URL);
-      document.getElementById('gasUrlInput').value = '';
+      document.getElementById('gasUrlInput').value = DEFAULT_GAS_URL;
+      setElText('urlSourceBadge', '기본 내장됨');
       document.getElementById('diagnosticAlert').classList.add('hidden');
-      setConnectionStatus(false);
-      showToast('연동 설정이 초기화되었습니다.');
+      showToast('기본 내장 URL로 복원했습니다. 동기화를 시도합니다.');
+      fetchMobileSummary(true);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       renderMobileSummary();
-      if (localStorage.getItem(STORAGE_KEY_URL)) {
-        fetchMobileSummary(false);
-      }
+      fetchMobileSummary(false);
     });
   </script>
 </body>

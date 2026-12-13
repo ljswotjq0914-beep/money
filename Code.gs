@@ -4,6 +4,21 @@ function doGet(e) {
     const params = (e && e.parameter) ? e.parameter : {};
 
     // =========================================================================
+    // 0. PIN 보안 인증 (Apps Script 프로젝트 설정 -> 스크립트 속성 'APP_PIN')
+    // =========================================================================
+    const savedPin = String(PropertiesService.getScriptProperties().getProperty('APP_PIN') || '').trim();
+    if (savedPin) {
+      const reqPin = String(params.pin || '').trim();
+      if (reqPin !== savedPin) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: 'unauthorized',
+          code: 'INVALID_PIN',
+          message: 'PIN 번호가 올바르지 않습니다.'
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+
+    // =========================================================================
     // 1. 웹 앱에서 [내역 입력 / 일괄 입력 / 수정 / 삭제 / 고정지출 체크] 요청 처리
     // =========================================================================
     if (
@@ -638,6 +653,7 @@ function doGet(e) {
 
     const result = {
       status: 'ok',
+      pinProtected: Boolean(savedPin),
       updatedAt: Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss'),
       targetMonth: targetMonth,
       debugInfo: {
