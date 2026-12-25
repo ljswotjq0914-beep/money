@@ -1,0 +1,85 @@
+{
+  "id": "./",
+  "name": "모바일 요약 가계부",
+  "short_name": "가계부",
+  "description": "구글 시트와 실시간 연동되는 모바일 가계부 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#f1f5f9",
+  "theme_color": "#115e59",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "빠른 내역 입력",
+      "short_name": "내역 입력",
+      "description": "지출·수입·저축 내역을 바로 입력합니다",
+      "url": "./?shortcut=add",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "문자 일괄 입력",
+      "short_name": "문자 일괄",
+      "description": "결제 문자·알림을 붙여넣어 자동 분류합니다",
+      "url": "./?shortcut=batch",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "월간 지출 캘린더",
+      "short_name": "캘린더",
+      "description": "이번 달 일별 지출과 무지출 데이를 확인합니다",
+      "url": "./?shortcut=calendar",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "sharedTitle",
+      "text": "sharedText",
+      "url": "sharedUrl"
+    }
+  }
+}

@@ -2,18 +2,29 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>📱 모바일 요약 가계부</title>
 
-  <!-- 📲 스마트폰 홈 화면 앱(PWA) 등록 지원 메타 태그 -->
+  <!-- 📲 정식 PWA 앱(Android/iOS) 등록 메타 태그 -->
+  <link rel="manifest" href="./manifest.json" />
   <meta name="application-name" content="모바일 가계부" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="모바일 가계부" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#115e59" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23115e59'/%3E%3Ctext x='64' y='84' font-size='68' text-anchor='middle'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23115e59'/%3E%3Ctext x='90' y='118' font-size='96' text-anchor='middle'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />
+
+  <style>
+    html, body {
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .safe-bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
 
   <!-- Tailwind CSS & Chart.js -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -48,6 +59,9 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="promptPwaInstall()" id="pwaInstallBtn" class="hidden inline-flex items-center gap-1 bg-emerald-400 hover:bg-emerald-300 active:scale-95 text-teal-950 text-xs font-extrabold px-2.5 py-1.5 rounded-xl shadow-2xs transition cursor-pointer" title="스마트폰 앱으로 설치">
+          <span>📲 설치</span>
+        </button>
         <button onclick="fetchMobileSummary(true)" id="refreshBtn" class="inline-flex items-center gap-1 bg-teal-700 hover:bg-teal-600 active:scale-95 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl border border-teal-600 transition cursor-pointer" title="새로고침">
           <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
           <span>동기화</span>
@@ -522,7 +536,7 @@
   </div>
 
   <!-- 하단 고정 4탭 네비게이션 -->
-  <nav aria-label="하단 메인 메뉴" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+  <nav aria-label="하단 메인 메뉴" class="safe-bottom-nav fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
     <div class="max-w-lg mx-auto grid grid-cols-4 h-16 px-2">
       <button type="button" onclick="switchTab('summary')" id="navTabSummary" class="flex flex-col items-center justify-center gap-0.5 text-teal-700 font-extrabold transition cursor-pointer">
         <span class="text-lg leading-none">📊</span>
@@ -721,6 +735,20 @@
           구글 시트 <strong>확장 프로그램 → Apps Script</strong>에서 코드를 수정하신 뒤 반드시 <strong>배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포</strong>(액세스 권한: <strong>모든 사용자</strong>)를 눌러주세요.
         </p>
       </div>
+
+      <!-- STEP 4: 갤럭시(Android) 앱 설치 안내 -->
+      <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-emerald-950">📲 갤럭시(Android) 앱 설치</span>
+          <span id="pwaModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200">웹 브라우저</span>
+        </div>
+        <p class="text-[11px] text-emerald-900/80 leading-relaxed">
+          Chrome 우측 상단 <strong>⋮ → 앱 설치</strong>(또는 아래 버튼)를 누르면 주소창 없는 독립 앱으로 설치됩니다. 설치 후 결제 문자를 <strong>공유 → 모바일 가계부</strong>로 보내 바로 분석할 수 있습니다.
+        </p>
+        <button type="button" id="pwaModalInstallBtn" onclick="promptPwaInstall()" class="hidden w-full py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold transition cursor-pointer">
+          📲 지금 바로 앱으로 설치하기
+        </button>
+      </div>
     </div>
   </div>
 
@@ -846,7 +874,10 @@
   <script>
     const STORAGE_KEY_URL = 'mobile_summary_gas_url_v1';
     const STORAGE_KEY_PIN = 'mobile_summary_gas_pin_v1';
+    const STORAGE_KEY_CACHE = 'mobile_summary_cache_v1';
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycby0xUoGW-fClaham6JLug2007Jq4lpj8_5wYXpBKm-oZKmutWXrVMbbwcQtoVCKEsg7tw/exec';
+
+    let deferredPwaPrompt = null;
 
     let currentYear = new Date().getFullYear();
     let currentMonth = new Date().getMonth() + 1;
@@ -931,26 +962,127 @@
       };
     }
 
-    // 📲 동적 PWA Web App Manifest 등록
-    (function registerDynamicManifest() {
+    // 📲 정식 PWA Service Worker 등록 및 설치 프롬프트 연동
+    function isStandaloneAppMode() {
+      return Boolean(
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function updatePwaInstallButtons() {
+      const standalone = isStandaloneAppMode();
+      const canInstall = Boolean(deferredPwaPrompt) && !standalone;
+      document.getElementById('pwaInstallBtn')?.classList.toggle('hidden', !canInstall);
+      document.getElementById('pwaModalInstallBtn')?.classList.toggle('hidden', !canInstall);
+      const badge = document.getElementById('pwaModeBadge');
+      if (badge) {
+        badge.textContent = standalone ? '✅ 설치된 앱 실행 중' : (canInstall ? '설치 가능' : '웹 브라우저');
+      }
+    }
+
+    async function promptPwaInstall() {
+      if (!deferredPwaPrompt) {
+        showToast('브라우저 우측 상단 메뉴(⋮)에서 [앱 설치] 또는 [홈 화면에 추가]를 눌러주세요.');
+        return;
+      }
+      deferredPwaPrompt.prompt();
       try {
-        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23115e59'/%3E%3Ctext x='256' y='330' font-size='260' text-anchor='middle'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E";
-        const manifest = {
-          name: '모바일 요약 가계부',
-          short_name: '가계부',
-          start_url: window.location.href,
-          display: 'standalone',
-          background_color: '#f1f5f9',
-          theme_color: '#115e59',
-          icons: [{ src: iconSvg, sizes: '512x512', type: 'image/svg+xml' }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
+        const choice = await deferredPwaPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('📲 모바일 가계부 앱 설치를 시작합니다!');
+        }
       } catch (e) {}
-    })();
+      deferredPwaPrompt = null;
+      updatePwaInstallButtons();
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      updatePwaInstallButtons();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPwaPrompt = null;
+      updatePwaInstallButtons();
+      showToast('🎉 모바일 가계부가 앱으로 설치되었습니다!');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    function saveSummaryCache(dataObj, timeText) {
+      try {
+        if (!getStoredPin()) return;
+        localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify({
+          savedAt: timeText || '',
+          data: dataObj
+        }));
+      } catch (e) {}
+    }
+
+    function clearSummaryCache() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_CACHE);
+      } catch (e) {}
+    }
+
+    function loadCachedSummaryIfAuthorized() {
+      try {
+        if (!getStoredPin()) return false;
+        const raw = localStorage.getItem(STORAGE_KEY_CACHE);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.data && parsed.data.summary) {
+          mobileData = { ...createEmptyMobileData(), ...parsed.data };
+          renderMobileSummary();
+          setElText('syncSubLabel', parsed.savedAt ? `최근 캐시: ${parsed.savedAt} · 동기화 중...` : '최근 캐시 표시 중 · 동기화 중...');
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function handleLaunchParams() {
+      try {
+        const qs = new URLSearchParams(window.location.search || '');
+        const sharedParts = [qs.get('sharedTitle'), qs.get('sharedText'), qs.get('sharedUrl')]
+          .map(v => String(v || '').trim())
+          .filter(Boolean);
+        const shortcut = (qs.get('shortcut') || '').trim();
+
+        if (sharedParts.length > 0) {
+          const combined = sharedParts.join('\n');
+          switchTab('transactions');
+          openBatchImportModal();
+          const ta = document.getElementById('batchRawText');
+          if (ta) ta.value = combined;
+          parseBatchInputText();
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+          return;
+        }
+
+        if (shortcut) {
+          if (shortcut === 'add') {
+            openEntryModal();
+          } else if (shortcut === 'batch') {
+            switchTab('transactions');
+            openBatchImportModal();
+          } else if (shortcut === 'calendar') {
+            switchTab('calendar');
+          }
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        }
+      } catch (e) {}
+    }
 
     let mobileData = createEmptyMobileData();
 
@@ -2912,6 +3044,9 @@
     function handleUnauthorizedPin(message) {
       const hadPin = Boolean(getStoredPin());
       localStorage.removeItem(STORAGE_KEY_PIN);
+      clearSummaryCache();
+      mobileData = createEmptyMobileData();
+      renderMobileSummary();
       setConnectionStatus(false, '', true);
       const errMsg = hadPin ? (message || 'PIN 번호가 올바르지 않습니다. 다시 입력해 주세요.') : '';
       showDiagnostic('🔐 <strong>PIN 인증 필요:</strong> 보안 PIN을 입력하면 시트 데이터를 불러옵니다.', false);
@@ -2945,6 +3080,7 @@
 
     function lockAndClearPin() {
       localStorage.removeItem(STORAGE_KEY_PIN);
+      clearSummaryCache();
       mobileData = createEmptyMobileData();
       renderMobileSummary();
       setConnectionStatus(false, '', true);
@@ -3030,6 +3166,7 @@
           };
           renderMobileSummary();
           const nowStr = json.updatedAt || new Date().toLocaleTimeString('ko-KR');
+          saveSummaryCache(mobileData, nowStr);
           setConnectionStatus(true, nowStr);
           const debugText = json.debugInfo ? `<br/><span class="text-[11px] text-teal-800">🔍 저축 탐색: ${json.debugInfo.savingsMatched}</span>` : '';
           showDiagnostic(`✅ <strong>\`📱 모바일 요약\` 시트 동기화 성공!</strong> (${nowStr})<br/>수입 ${formatKRW(mobileData.summary.income)} · 지출 ${formatKRW(mobileData.summary.expense)} · <strong>저축 ${formatKRW(mobileData.summary.savings)}</strong> 반영 완료${debugText}`, true);
@@ -3118,7 +3255,11 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      renderMobileSummary();
+      updatePwaInstallButtons();
+      if (!loadCachedSummaryIfAuthorized()) {
+        renderMobileSummary();
+      }
+      handleLaunchParams();
       fetchMobileSummary(false);
     });
   </script>
