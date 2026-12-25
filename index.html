@@ -475,12 +475,8 @@
             <option value="ALL">전체 결제수단</option>
             <option value="삼성카드 taptap S">삼성카드 taptap S</option>
             <option value="DA@카드의정석(Discount All)+">DA@카드의정석(Discount All)+</option>
-            <option value="MG새마을금고">MG새마을금고</option>
-            <option value="우리은행">우리은행</option>
-            <option value="체크카드">체크카드</option>
-            <option value="간편결제">간편결제</option>
-            <option value="현금">현금</option>
-            <option value="계좌이체">계좌이체</option>
+            <option value="체크/계좌이체">체크/계좌이체</option>
+            <option value="현금/간편결제">현금/간편결제</option>
           </select>
           <select id="txSortOrder" onchange="renderTransactionFeed()" class="w-full text-[11px] font-bold bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
             <option value="date_desc">최신순</option>
@@ -626,12 +622,8 @@
           <select id="entryMethod" class="w-full text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
             <option value="삼성카드 taptap S">삼성카드 taptap S</option>
             <option value="DA@카드의정석(Discount All)+">DA@카드의정석(Discount All)+</option>
-            <option value="MG새마을금고">MG새마을금고</option>
-            <option value="우리은행">우리은행</option>
-            <option value="체크카드">체크카드</option>
-            <option value="간편결제">간편결제</option>
-            <option value="현금">현금</option>
-            <option value="계좌이체">계좌이체</option>
+            <option value="체크/계좌이체">체크/계좌이체</option>
+            <option value="현금/간편결제">현금/간편결제</option>
           </select>
         </div>
 
@@ -983,12 +975,8 @@
     const DEFAULT_PAYMENT_METHODS = [
       '삼성카드 taptap S',
       'DA@카드의정석(Discount All)+',
-      'MG새마을금고',
-      '우리은행',
-      '체크카드',
-      '간편결제',
-      '현금',
-      '계좌이체'
+      '체크/계좌이체',
+      '현금/간편결제'
     ];
 
     function getCategoriesForType(type) {
@@ -1225,7 +1213,9 @@
       if (item.method) {
         const methodSelect = document.getElementById('entryMethod');
         const methods = getPaymentMethods();
-        const exactMatch = methods.find(m => m === item.method) || methods.find(m => m.includes(item.method) || item.method.includes(m));
+        const exactMatch = methods.find(m => m === item.method)
+          || methods.find(m => m.includes(item.method) || item.method.includes(m))
+          || inferPaymentMethodFromText(item.method, methods);
         if (methodSelect && exactMatch) {
           methodSelect.value = exactMatch;
         }
@@ -2229,12 +2219,12 @@
 
       if (/삼성카드|taptap|탭탭/.test(lower)) return findMethod(['삼성카드', 'taptap']) || availableMethods[0] || '';
       if (/우리카드|da@|카드의정석|discount/.test(lower)) return findMethod(['DA@', '카드의정석']) || availableMethods[0] || '';
-      if (/새마을|mg/.test(lower)) return findMethod(['MG새마을금고', '새마을']) || availableMethods[0] || '';
-      if (/우리은행/.test(lower)) return findMethod(['우리은행']) || availableMethods[0] || '';
-      if (/체크카드|체크/.test(lower)) return findMethod(['체크카드']) || availableMethods[0] || '';
-      if (/네이버페이|카카오페이|토스페이|애플페이|삼성페이|간편결제|페이결제|배달의민족/.test(lower)) return findMethod(['간편결제']) || availableMethods[0] || '';
-      if (/현금/.test(lower)) return findMethod(['현금']) || availableMethods[0] || '';
-      if (/계좌이체|이체|입금|출금|카카오뱅크|신한은행|국민은행|하나은행|농협|토스뱅크/.test(lower)) return findMethod(['계좌이체']) || availableMethods[0] || '';
+      if (/네이버페이|카카오페이|토스페이|애플페이|삼성페이|간편결제|페이결제|현금/.test(lower)) {
+        return findMethod(['현금/간편결제', '간편결제', '현금']) || availableMethods[0] || '';
+      }
+      if (/새마을|mg|우리은행|체크카드|체크|계좌이체|이체|입금|출금|카카오뱅크|신한은행|국민은행|하나은행|농협|토스뱅크/.test(lower)) {
+        return findMethod(['체크/계좌이체', 'MG새마을금고', '우리은행', '체크카드', '계좌이체']) || availableMethods[0] || '';
+      }
       return availableMethods[0] || '';
     }
 
