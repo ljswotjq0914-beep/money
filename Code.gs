@@ -19,15 +19,79 @@ function doGet(e) {
     }
 
     // =========================================================================
-    // 1. 웹 앱에서 [내역 입력 / 일괄 입력 / 수정 / 삭제 / 고정지출 체크] 요청 처리
+    // 1. 웹 앱에서 [내역 입력 / 일괄 입력 / 수정 / 삭제 / 고정지출 체크 / 기준·예산 수정] 요청 처리
     // =========================================================================
     if (
       params.action === 'addTransaction' ||
       params.action === 'addBatchTransactions' ||
       params.action === 'updateTransaction' ||
       params.action === 'deleteTransaction' ||
-      params.action === 'toggleFixedChecklist'
+      params.action === 'toggleFixedChecklist' ||
+      params.action === 'updateCardTarget' ||
+      params.action === 'updateCategoryBudget'
     ) {
+      if (params.action === 'updateCardTarget') {
+        const mobSheet = ss.getSheetByName('📱 모바일 요약');
+        if (!mobSheet) {
+          return ContentService.createTextOutput(JSON.stringify({
+            status: 'error',
+            message: "'📱 모바일 요약' 시트를 찾을 수 없습니다."
+          })).setMimeType(ContentService.MimeType.JSON);
+        }
+
+        const targetRow = parseInt(params.row, 10);
+        const targetCol = parseInt(params.col, 10);
+        const amountVal = Number(params.amount);
+
+        if (!targetRow || !targetCol || isNaN(amountVal) || amountVal < 0) {
+          return ContentService.createTextOutput(JSON.stringify({
+            status: 'error',
+            message: '카드 실적 기준 셀 좌표 또는 금액이 올바르지 않습니다.'
+          })).setMimeType(ContentService.MimeType.JSON);
+        }
+
+        mobSheet.getRange(targetRow, targetCol).setValue(amountVal);
+        SpreadsheetApp.flush();
+
+        return ContentService.createTextOutput(JSON.stringify({
+          status: 'ok',
+          row: targetRow,
+          col: targetCol,
+          amount: amountVal
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
+      if (params.action === 'updateCategoryBudget') {
+        const dashSheet = ss.getSheets().find(sh => sh.getName().indexOf('월별 대시보드') !== -1 || sh.getName().indexOf('대시보드') !== -1);
+        if (!dashSheet) {
+          return ContentService.createTextOutput(JSON.stringify({
+            status: 'error',
+            message: "'월별 대시보드' 시트를 찾을 수 없습니다."
+          })).setMimeType(ContentService.MimeType.JSON);
+        }
+
+        const targetRow = parseInt(params.row, 10);
+        const targetCol = parseInt(params.col, 10);
+        const amountVal = Number(params.amount);
+
+        if (!targetRow || !targetCol || isNaN(amountVal) || amountVal < 0) {
+          return ContentService.createTextOutput(JSON.stringify({
+            status: 'error',
+            message: '카테고리 예산 셀 좌표 또는 금액이 올바르지 않습니다.'
+          })).setMimeType(ContentService.MimeType.JSON);
+        }
+
+        dashSheet.getRange(targetRow, targetCol).setValue(amountVal);
+        SpreadsheetApp.flush();
+
+        return ContentService.createTextOutput(JSON.stringify({
+          status: 'ok',
+          row: targetRow,
+          col: targetCol,
+          amount: amountVal
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
       if (params.action === 'toggleFixedChecklist') {
         const dashSheet = ss.getSheets().find(sh => sh.getName().indexOf('월별 대시보드') !== -1 || sh.getName().indexOf('대시보드') !== -1);
         if (!dashSheet) {
@@ -578,14 +642,220 @@ function doGet(e) {
     }
 
     // =========================================================================
-    // 3. '월별 대시보드' 시트의 고정지출 체크리스트 읽어오기
+    // 2-B. '📱 모바일 요약' 시트의 카드 실적 트래커(목표 기준 + 셀 좌표 포함) 동적 파싱
+    // =========================================================================
+    const dynamicCards = [];
+    const cardTargetDefs = [];
+    let inCardTrackerSection = false;
+    let inCardListRows = false;
+    let cardColName = 1, cardColSpent = 2, cardColStatus = 3;
+
+    for (let r = 0; r < displayVals.length; r++) {
+      const rowJoined = displayVals[r].join('|');
+      const compactRow = rowJoined.replace(/\s+/g, '');
+
+      if (compactRow.indexOf('카드실적트래커') !== -1 || compactRow.indexOf('주요카드실적') !== -1) {
+        inCardTrackerSection = true;
+        inCardListRows = false;
+        continue;
+      }
+
+      if (!inCardTrackerSection) continue;
+
+      if (compactRow.indexOf('카테고리별') !== -1 || compactRow.indexOf('순자산') !== -1 || compactRow.indexOf('선저축') !== -1) {
+        break;
+      }
+
+      // 1) '🎯 삼성카드 실적 기준' 등 목표 기준 행 수집
+      for (let c = 0; c < displayVals[r].length; c++) {
+        const cellStr = String(displayVals[r][c] || '').trim();
+        const compactCell = cellStr.replace(/\s+/g, '');
+        if (compactCell.indexOf('실적기준') !== -1) {
+          let valCol = c + 1;
+          for (let vc = c + 1; vc < rawVals[r].length; vc++) {
+            if (typeof rawVals[r][vc] === 'number' || String(displayVals[r][vc] || '').match(/[0-9]/)) {
+              valCol = vc;
+              break;
+            }
+          }
+          const keyword = cellStr
+            .replace(/🎯/g, '')
+            .replace(/실적\s*기준/g, '')
+            .trim();
+          cardTargetDefs.push({
+            keyword: keyword,
+            target: toNum(rawVals[r][valCol]),
+            targetRow: r + 1,
+            targetCol: valCol + 1
+          });
+          break;
+        }
+      }
+
+      // 2) '신용카드 | 당월 실적 | 달성 상태' 헤더 감지
+      if (compactRow.indexOf('신용카드') !== -1 && compactRow.indexOf('당월실적') !== -1) {
+        for (let c = 0; c < displayVals[r].length; c++) {
+          const h = String(displayVals[r][c] || '').replace(/\s+/g, '');
+          if (h.indexOf('신용카드') !== -1 || h === '카드') cardColName = c;
+          else if (h.indexOf('당월실적') !== -1 || h.indexOf('실적') !== -1) cardColSpent = c;
+          else if (h.indexOf('달성') !== -1 || h.indexOf('상태') !== -1) cardColStatus = c;
+        }
+        inCardListRows = true;
+        continue;
+      }
+
+      // 3) 카드 실적 행 수집
+      if (inCardListRows) {
+        const cName = String(displayVals[r][cardColName] || '').trim();
+        if (!cName || cName.indexOf('합계') !== -1 || cName.indexOf('총계') !== -1) {
+          if (dynamicCards.length > 0) break;
+          continue;
+        }
+        const cSpent = toNum(rawVals[r][cardColSpent]);
+        const cStatus = String(displayVals[r][cardColStatus] || '').trim();
+
+        let matchedDef = cardTargetDefs.find(def => {
+          const kw = def.keyword.replace(/\s+/g, '').toLowerCase();
+          return kw && cName.replace(/\s+/g, '').toLowerCase().indexOf(kw) !== -1;
+        });
+        if (!matchedDef && cardTargetDefs[dynamicCards.length]) {
+          matchedDef = cardTargetDefs[dynamicCards.length];
+        }
+
+        dynamicCards.push({
+          name: cName,
+          spent: cSpent,
+          target: matchedDef ? matchedDef.target : 300000,
+          status: cStatus,
+          targetRow: matchedDef ? matchedDef.targetRow : 0,
+          targetCol: matchedDef ? matchedDef.targetCol : 0
+        });
+      }
+    }
+
+    if (dynamicCards.length === 0) {
+      dynamicCards.push(
+        {
+          name: '삼성카드 taptap S',
+          spent: samsungObj ? samsungObj.val : 0,
+          target: 300000,
+          status: samsungObj ? samsungObj.dispD : '',
+          targetRow: 0,
+          targetCol: 0
+        },
+        {
+          name: 'DA@카드의정석(Discount All)+',
+          spent: wooriObj ? wooriObj.val : 0,
+          target: 300000,
+          status: wooriObj ? wooriObj.dispD : '',
+          targetRow: 0,
+          targetCol: 0
+        }
+      );
+    }
+
+    // =========================================================================
+    // 3. '월별 대시보드' 시트의 월별 추이 · 카테고리 예산 · 고정지출 체크리스트 읽어오기
     // =========================================================================
     const fixedChecklist = [];
+    const monthlyTrend = [];
+    const categoryBudgets = [];
     const dashSheet = allSheets.find(sh => sh.getName().indexOf('월별 대시보드') !== -1 || sh.getName().indexOf('대시보드') !== -1);
     if (dashSheet) {
       const dRaw = dashSheet.getDataRange().getValues();
       const dDisp = dashSheet.getDataRange().getDisplayValues();
 
+      // 3-A. 월별 수입·지출·저축 추이 테이블 파싱
+      let trendHeaderRow = -1;
+      let tColMonth = -1, tColInc = -1, tColExp = -1, tColSav = -1, tColNet = -1;
+      for (let r = 0; r < Math.min(25, dDisp.length); r++) {
+        for (let c = 0; c < Math.min(8, dDisp[r].length); c++) {
+          const h = String(dDisp[r][c] || '').replace(/\s+/g, '');
+          if (h === '월') {
+            const nextH1 = String(dDisp[r][c + 1] || '').replace(/\s+/g, '');
+            const nextH2 = String(dDisp[r][c + 2] || '').replace(/\s+/g, '');
+            if (nextH1.indexOf('수입') !== -1 && nextH2.indexOf('지출') !== -1) {
+              trendHeaderRow = r;
+              tColMonth = c;
+              tColInc = c + 1;
+              tColExp = c + 2;
+              for (let sc = c + 3; sc < Math.min(c + 6, dDisp[r].length); sc++) {
+                const sh = String(dDisp[r][sc] || '').replace(/\s+/g, '');
+                if (sh.indexOf('저축') !== -1 || sh.indexOf('투자') !== -1) tColSav = sc;
+                else if (sh.indexOf('순수익') !== -1 || sh.indexOf('순수지') !== -1 || sh.indexOf('잔액') !== -1) tColNet = sc;
+              }
+              break;
+            }
+          }
+        }
+        if (trendHeaderRow !== -1) break;
+      }
+
+      if (trendHeaderRow !== -1 && tColMonth !== -1) {
+        for (let r = trendHeaderRow + 1; r < Math.min(trendHeaderRow + 30, dDisp.length); r++) {
+          const mLabel = String(dDisp[r][tColMonth] || '').trim();
+          if (!mLabel || mLabel.indexOf('합계') !== -1 || mLabel.indexOf('총계') !== -1) {
+            if (monthlyTrend.length > 0) break;
+            continue;
+          }
+          const mMatch = mLabel.match(/(\d{4})\D+(\d{1,2})/);
+          if (!mMatch) continue;
+          const incV = toNum(dRaw[r][tColInc]);
+          const expV = toNum(dRaw[r][tColExp]);
+          const savV = tColSav !== -1 ? toNum(dRaw[r][tColSav]) : 0;
+          const netV = tColNet !== -1 ? toNum(dRaw[r][tColNet]) : (incV - expV - savV);
+          monthlyTrend.push({
+            label: mLabel,
+            year: Number(mMatch[1]),
+            month: Number(mMatch[2]),
+            income: incV,
+            expense: expV,
+            savings: savV,
+            netFlow: netV
+          });
+        }
+      }
+
+      // 3-B. 지출 카테고리별 예산 대비 지출 현황 테이블 파싱
+      let budgetHeaderRow = -1;
+      let bColCat = -1, bColBudget = -1, bColSpent = -1;
+      for (let r = 0; r < Math.min(25, dDisp.length); r++) {
+        for (let c = 0; c < dDisp[r].length; c++) {
+          const h = String(dDisp[r][c] || '').replace(/\s+/g, '');
+          if (h === '카테고리') {
+            for (let bc = c + 1; bc < Math.min(c + 5, dDisp[r].length); bc++) {
+              const bh = String(dDisp[r][bc] || '').replace(/\s+/g, '');
+              if (bh.indexOf('목표예산') !== -1 || bh === '예산') bColBudget = bc;
+              else if (bh.indexOf('실제지출') !== -1 || bh === '지출') bColSpent = bc;
+            }
+            if (bColBudget !== -1) {
+              budgetHeaderRow = r;
+              bColCat = c;
+              break;
+            }
+          }
+        }
+        if (budgetHeaderRow !== -1) break;
+      }
+
+      if (budgetHeaderRow !== -1 && bColCat !== -1 && bColBudget !== -1) {
+        for (let r = budgetHeaderRow + 1; r < Math.min(budgetHeaderRow + 30, dDisp.length); r++) {
+          const catName = String(dDisp[r][bColCat] || '').trim();
+          if (!catName || catName.indexOf('합계') !== -1 || catName.indexOf('총계') !== -1) {
+            if (categoryBudgets.length > 0) break;
+            continue;
+          }
+          categoryBudgets.push({
+            name: catName,
+            budget: toNum(dRaw[r][bColBudget]),
+            sheetSpent: bColSpent !== -1 ? toNum(dRaw[r][bColSpent]) : 0,
+            budgetRow: r + 1,
+            budgetCol: bColBudget + 1
+          });
+        }
+      }
+
+      // 3-C. 월간 고정지출 체크리스트 파싱
       let checkHeaderRow = -1;
       let colTitle = -1, colAmt = -1, colCheck = -1, colDay = -1, colMethod = -1;
 
@@ -615,7 +885,7 @@ function doGet(e) {
       }
 
       if (checkHeaderRow !== -1 && colTitle !== -1) {
-        for (let r = checkHeaderRow + 1; r < Math.min(checkHeaderRow + 25, dRaw.length); r++) {
+        for (let r = checkHeaderRow + 1; r < Math.min(checkHeaderRow + 60, dRaw.length); r++) {
           const itemName = String(dDisp[r][colTitle] || '').trim();
           if (!itemName || itemName.indexOf('합계') !== -1 || itemName.indexOf('총계') !== -1) {
             if (fixedChecklist.length > 0) break;
@@ -673,18 +943,9 @@ function doGet(e) {
         dailyLimit: dailyLimitObj ? dailyLimitObj.val : 0,
         statusText: paceStatusObj ? paceStatusObj.dispC : ''
       },
-      cards: [
-        {
-          name: '삼성카드 taptap S',
-          spent: samsungObj ? samsungObj.val : 0,
-          status: samsungObj ? samsungObj.dispD : ''
-        },
-        {
-          name: 'DA@카드의정석(Discount All)+',
-          spent: wooriObj ? wooriObj.val : 0,
-          status: wooriObj ? wooriObj.dispD : ''
-        }
-      ],
+      cards: dynamicCards,
+      monthlyTrend: monthlyTrend,
+      categoryBudgets: categoryBudgets,
       netWorth: {
         net: nwObj ? nwObj.val : 0,
         assets: assetObj ? assetObj.val : 0,
