@@ -360,9 +360,48 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: 📈 분석 탭 (월별 추이 · 카테고리별 예산 · 도넛 차트)          -->
+    <!-- TAB 3: 📈 분석 탭 (절약 리포트 · 월별 추이 · 카테고리별 예산 · 도넛) -->
     <!-- =================================================================== -->
     <div id="tabPanelAnalytics" class="hidden space-y-4">
+
+      <!-- 3-0. 💸 안 써도 됐던 돈 (절약 가능 리포트) -->
+      <section aria-label="안 써도 됐던 돈 리포트" class="bg-white rounded-2xl p-5 border border-amber-200/90 shadow-2xs space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-amber-900 flex items-center gap-1.5">
+              <span>💸</span>
+              <span>안 써도 됐던 돈 (절약 가능 리포트)</span>
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">내역에서 💸 버튼으로 표시한 불필요 지출을 모아봅니다</p>
+          </div>
+          <span id="unnecessaryRatioBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 shrink-0">0건 · 0.0%</span>
+        </div>
+
+        <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3.5 space-y-1.5">
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold text-amber-800 block">이번 달 절약 가능 금액</span>
+              <span id="unnecessaryTotalAmt" class="text-xl font-extrabold text-amber-950">₩0</span>
+            </div>
+            <button type="button" id="unnecessaryGoFeedBtn" onclick="openUnnecessaryInFeed('ALL')" class="hidden px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-extrabold transition cursor-pointer shrink-0">
+              전체 보기 ›
+            </button>
+          </div>
+          <p id="unnecessarySimComment" class="text-[11px] font-semibold text-amber-900/80 leading-relaxed">
+            내역 탭에서 각 지출 우측의 💸 버튼을 누르면 불필요 지출이 자동으로 집계됩니다.
+          </p>
+        </div>
+
+        <div id="unnecessaryTopCatsWrap" class="hidden space-y-2">
+          <span class="text-[11px] font-extrabold text-slate-600 block">새는 돈 TOP 카테고리 (클릭 시 내역 필터)</span>
+          <div id="unnecessaryTopCatsList" class="space-y-1.5"></div>
+        </div>
+
+        <div id="unnecessaryItemsWrap" class="hidden space-y-1.5 pt-2 border-t border-slate-100">
+          <span class="text-[11px] font-extrabold text-slate-600 block">최근 표시한 불필요 항목</span>
+          <div id="unnecessaryItemsList" class="divide-y divide-slate-100 text-xs"></div>
+        </div>
+      </section>
 
       <!-- 4-A. 월별 수입·지출·저축 추이 차트 -->
       <section aria-label="월별 수입 지출 저축 추이" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3.5">
@@ -472,6 +511,15 @@
           <button type="button" onclick="setTxTypeFilter('지출')" id="txTypeTabEXP" class="py-1.5 rounded-lg font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer">지출</button>
           <button type="button" onclick="setTxTypeFilter('수입')" id="txTypeTabINC" class="py-1.5 rounded-lg font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer">수입</button>
           <button type="button" onclick="setTxTypeFilter('저축')" id="txTypeTabSAV" class="py-1.5 rounded-lg font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer">저축</button>
+        </div>
+
+        <!-- 💸 불필요 지출 빠른 필터 칩 -->
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="txUnnecessaryFilterBtn" onclick="toggleTxUnnecessaryFilter()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-50 hover:bg-amber-50 text-slate-600 border border-slate-200 transition cursor-pointer">
+            <span>💸</span>
+            <span id="txUnnecessaryFilterLabel">불필요만 보기 (0건)</span>
+          </button>
+          <span class="text-[10px] text-slate-400">각 지출의 💸 버튼으로 1탭 표시</span>
         </div>
 
         <!-- 검색창 -->
@@ -646,6 +694,15 @@
           <label for="entryRemarks" class="block text-xs font-bold text-slate-700 mb-1">비고 (선택)</label>
           <input type="text" id="entryRemarks" placeholder="메모 또는 태그" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
+
+        <!-- 💸 안 써도 됐던 지출 체크박스 (지출 구분일 때만 표시) -->
+        <label id="entryUnnecessaryWrap" class="flex items-center justify-between gap-2.5 bg-amber-50/80 border border-amber-200 rounded-xl px-3.5 py-2.5 cursor-pointer select-none">
+          <div class="min-w-0">
+            <span class="text-xs font-extrabold text-amber-950 block">💸 안 써도 됐던 지출로 표시</span>
+            <span class="text-[10px] text-amber-800/80 block">비고에 #불필요 태그를 기록해 분석 리포트에 집계합니다</span>
+          </div>
+          <input type="checkbox" id="entryUnnecessaryCheck" class="w-4 h-4 rounded border-amber-300 text-amber-600 focus:ring-amber-500 cursor-pointer shrink-0" />
+        </label>
 
         <button type="submit" id="entrySubmitBtn" class="w-full bg-teal-700 hover:bg-teal-800 active:scale-99 text-white text-sm font-extrabold py-3 rounded-xl shadow-sm transition cursor-pointer mt-2">
           💾 구글 시트에 저장하기
@@ -885,6 +942,7 @@
     let trendRangeMonths = 6;
     let txTypeFilter = 'ALL';
     let txDateFilter = '';
+    let txOnlyUnnecessary = false;
     let selectedCalendarDate = '';
     let pendingDeleteRow = null;
     let pendingAmountEdit = null;
@@ -1531,7 +1589,8 @@
       setElText('nwTotalAssets', formatKRW(nw.assets));
       setElText('nwTotalLiabilities', formatKRW(nw.liabilities));
 
-      // 7. 분석 탭: 월별 추이 차트 · 카테고리별 예산 소진율 · 도넛 차트
+      // 7. 분석 탭: 절약 가능 리포트 · 월별 추이 차트 · 카테고리별 예산 소진율 · 도넛 차트
+      renderUnnecessaryReport();
       renderCategoryBudgets();
       const cats = [...mobileData.categories].sort((a, b) => b.amount - a.amount);
       const catSum = cats.reduce((acc, cur) => acc + cur.amount, 0);
@@ -2165,6 +2224,221 @@
     }
 
     /* =====================================================================
+       💸 안 써도 됐던 지출(#불필요) 유틸 · 1탭 토글 · 절약 가능 리포트
+       ===================================================================== */
+    function isUnnecessaryNote(note) {
+      return /(?:#불필요|\[불필요\])/.test(String(note || ''));
+    }
+
+    function getCleanNoteText(note) {
+      return String(note || '')
+        .replace(/(?:#불필요|\[불필요\])/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function setUnnecessaryTag(note, enabled) {
+      const base = getCleanNoteText(note);
+      if (!enabled) return base;
+      return base ? `${base} #불필요` : '#불필요';
+    }
+
+    function isExpenseTx(tx) {
+      const t = String((tx && tx.type) || '').trim();
+      return !t || t === '지출';
+    }
+
+    async function toggleUnnecessaryTx(rowNum, fallbackIdx = -1) {
+      let tx = (mobileData.transactions || []).find(t => Number(t.row) === Number(rowNum) && Number(rowNum) > 0);
+      if (!tx && fallbackIdx >= 0 && mobileData.transactions[fallbackIdx]) {
+        tx = mobileData.transactions[fallbackIdx];
+      }
+      if (!tx) return;
+      if (!isExpenseTx(tx)) {
+        showToast('지출 항목에만 불필요 표시를 할 수 있습니다.');
+        return;
+      }
+      if (!tx.row || Number(tx.row) <= 0) {
+        showToast('⚠️ 시트 행 번호(row)가 없어 저장할 수 없습니다. 동기화를 먼저 해주세요.', true);
+        return;
+      }
+
+      const url = getGasUrl();
+      if (!url) {
+        showToast('먼저 [⚙️ 연동]에서 웹 앱 URL을 연결해 주세요.', true);
+        return;
+      }
+
+      const prevNote = String(tx.note || '');
+      const nextEnabled = !isUnnecessaryNote(prevNote);
+      const nextNote = setUnnecessaryTag(prevNote, nextEnabled);
+
+      // 낙관적 UI 즉시 반영
+      tx.note = nextNote;
+      renderUnnecessaryReport();
+      renderTransactionFeed();
+      renderCalendarView();
+      saveSummaryCache(mobileData, new Date().toLocaleTimeString('ko-KR'));
+
+      try {
+        const reqUrl = buildApiUrl(url, {
+          action: 'updateTransaction',
+          row: tx.row,
+          type: tx.type || '지출',
+          amount: Number(tx.amount || 0),
+          category: tx.category || '기타지출',
+          date: tx.date || '',
+          desc: tx.desc || '',
+          method: tx.method || '',
+          note: nextNote
+        });
+        const res = await fetch(reqUrl, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (json.status === 'unauthorized') {
+          tx.note = prevNote;
+          renderUnnecessaryReport();
+          renderTransactionFeed();
+          renderCalendarView();
+          handleUnauthorizedPin(json.message);
+          return;
+        }
+        if (json.status === 'ok') {
+          showToast(nextEnabled ? `💸 '${tx.desc || tx.category}' 불필요 지출로 표시됨` : `↩️ '${tx.desc || tx.category}' 불필요 표시 해제됨`);
+        } else {
+          throw new Error(json.message || '시트 반영 실패');
+        }
+      } catch (err) {
+        tx.note = prevNote;
+        renderUnnecessaryReport();
+        renderTransactionFeed();
+        renderCalendarView();
+        showToast('❌ 반영 실패: ' + err.message, true);
+      }
+    }
+
+    function openUnnecessaryInFeed(categoryName = 'ALL') {
+      txTypeFilter = '지출';
+      txOnlyUnnecessary = true;
+      txDateFilter = '';
+      const searchEl = document.getElementById('txSearchInput');
+      const catEl = document.getElementById('txCategoryFilter');
+      const methodEl = document.getElementById('txMethodFilter');
+      if (searchEl) searchEl.value = '';
+      if (methodEl) methodEl.value = 'ALL';
+      renderTxCategoryFilterOptions();
+      if (catEl) {
+        catEl.value = categoryName && categoryName !== 'ALL' ? categoryName : 'ALL';
+      }
+      setTxTypeFilter('지출');
+      switchTab('transactions');
+    }
+
+    function toggleTxUnnecessaryFilter() {
+      txOnlyUnnecessary = !txOnlyUnnecessary;
+      if (txOnlyUnnecessary && txTypeFilter !== 'ALL' && txTypeFilter !== '지출') {
+        setTxTypeFilter('지출');
+        return;
+      }
+      renderTransactionFeed();
+    }
+
+    function renderUnnecessaryReport() {
+      const ratioBadge = document.getElementById('unnecessaryRatioBadge');
+      const totalEl = document.getElementById('unnecessaryTotalAmt');
+      const simEl = document.getElementById('unnecessarySimComment');
+      const goBtn = document.getElementById('unnecessaryGoFeedBtn');
+      const topWrap = document.getElementById('unnecessaryTopCatsWrap');
+      const topList = document.getElementById('unnecessaryTopCatsList');
+      const itemsWrap = document.getElementById('unnecessaryItemsWrap');
+      const itemsList = document.getElementById('unnecessaryItemsList');
+      if (!ratioBadge || !totalEl || !simEl) return;
+
+      const allTx = mobileData.transactions || [];
+      const wasteItems = allTx.filter(tx => isExpenseTx(tx) && isUnnecessaryNote(tx.note));
+      const wasteSum = wasteItems.reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
+      const totalExp = Number((mobileData.summary && mobileData.summary.expense) || 0)
+        || allTx.filter(isExpenseTx).reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
+      const totalInc = Number((mobileData.summary && mobileData.summary.income) || 0);
+      const totalSav = Number((mobileData.summary && mobileData.summary.savings) || 0);
+      const ratioPct = totalExp > 0 ? (wasteSum / totalExp) * 100 : 0;
+
+      ratioBadge.textContent = `${wasteItems.length}건 · 지출의 ${ratioPct.toFixed(1)}%`;
+      totalEl.textContent = formatKRW(wasteSum);
+      if (goBtn) goBtn.classList.toggle('hidden', wasteItems.length === 0);
+
+      if (wasteItems.length === 0) {
+        simEl.textContent = '아직 표시된 불필요 지출이 없습니다. 내역 탭에서 각 지출 우측의 💸 버튼을 눌러 1탭으로 기록해 보세요!';
+        if (topWrap) topWrap.classList.add('hidden');
+        if (itemsWrap) itemsWrap.classList.add('hidden');
+        return;
+      }
+
+      if (totalInc > 0) {
+        const curSr = (totalSav / totalInc) * 100;
+        const simSr = ((totalSav + wasteSum) / totalInc) * 100;
+        const deltaSr = simSr - curSr;
+        simEl.textContent = `💡 이 금액을 아껴 저축했다면 선저축률이 ${curSr.toFixed(1)}% → ${simSr.toFixed(1)}% (+${deltaSr.toFixed(1)}%p)로 올라갔을 거예요!`;
+      } else {
+        simEl.textContent = `💡 이번 달 ${wasteItems.length}건의 지출을 줄였다면 ${formatKRW(wasteSum)}을 아낄 수 있었어요.`;
+      }
+
+      // 새는 돈 TOP 카테고리 집계
+      const catMap = {};
+      wasteItems.forEach(tx => {
+        const c = tx.category || '기타지출';
+        if (!catMap[c]) catMap[c] = { name: c, amount: 0, count: 0 };
+        catMap[c].amount += Number(tx.amount || 0);
+        catMap[c].count += 1;
+      });
+      const topCats = Object.values(catMap).sort((a, b) => b.amount - a.amount).slice(0, 5);
+
+      if (topWrap && topList) {
+        topWrap.classList.remove('hidden');
+        topList.innerHTML = topCats.map(c => {
+          const share = wasteSum > 0 ? (c.amount / wasteSum) * 100 : 0;
+          const safeName = c.name.replace(/'/g, "\\'");
+          return `
+            <button type="button" onclick="openUnnecessaryInFeed('${safeName}')" class="w-full text-left bg-slate-50 hover:bg-amber-50/70 border border-slate-200/80 rounded-xl p-2.5 space-y-1.5 transition cursor-pointer">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-extrabold text-slate-800 truncate">${escapeHtml(c.name)} <span class="text-[10px] font-bold text-slate-400">(${c.count}건)</span></span>
+                <span class="font-extrabold text-amber-800 shrink-0">${formatKRW(c.amount)} <span class="text-[10px] font-bold text-slate-400">(${share.toFixed(0)}%)</span></span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-500 rounded-full" style="width: ${Math.min(100, share).toFixed(1)}%;"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 최근 불필요 항목 5건
+      if (itemsWrap && itemsList) {
+        itemsWrap.classList.remove('hidden');
+        const preview = wasteItems.slice(0, 5);
+        itemsList.innerHTML = preview.map((tx, idx) => {
+          const rowId = Number(tx.row || 0);
+          const cleanMemo = getCleanNoteText(tx.note);
+          return `
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 shrink-0">${escapeHtml(tx.category || '지출')}</span>
+                  <p class="font-extrabold text-slate-900 truncate">${escapeHtml(tx.desc || tx.category || '내역')}</p>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">${tx.date || ''} · ${escapeHtml(tx.method || '')}${cleanMemo ? ` · ${escapeHtml(cleanMemo)}` : ''}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="font-extrabold text-rose-600 text-xs">${formatKRW(tx.amount)}</span>
+                <button type="button" onclick="toggleUnnecessaryTx(${rowId}, ${idx})" title="불필요 표시 해제" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold transition cursor-pointer">해제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    /* =====================================================================
        🧾 7번: 거래 내역 피드 (구분 탭 · 카테고리/결제수단/날짜 필터 · 정렬)
        ===================================================================== */
     function setTxTypeFilter(nextType) {
@@ -2196,6 +2470,7 @@
     function resetTxFilters() {
       txTypeFilter = 'ALL';
       txDateFilter = '';
+      txOnlyUnnecessary = false;
       const searchEl = document.getElementById('txSearchInput');
       const catEl = document.getElementById('txCategoryFilter');
       const methodEl = document.getElementById('txMethodFilter');
@@ -2213,13 +2488,23 @@
         ? 'bg-sky-50 text-sky-700 border-sky-200'
         : (tx.type && tx.type.indexOf('저축') !== -1 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200');
       const rowId = Number(tx.row || 0);
-      const noteHtml = tx.note ? `<span class="text-indigo-500 ml-1">${escapeHtml(tx.note)}</span>` : '';
+      const isExp = isExpenseTx(tx);
+      const isWaste = isExp && isUnnecessaryNote(tx.note);
+      const cleanNote = getCleanNoteText(tx.note);
+      const noteHtml = cleanNote ? `<span class="text-indigo-500 ml-1">${escapeHtml(cleanNote)}</span>` : '';
+      const wasteBadgeHtml = isWaste
+        ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 shrink-0">💸 불필요</span>`
+        : '';
+      const wasteBtnHtml = isExp
+        ? `<button type="button" onclick="toggleUnnecessaryTx(${rowId}, ${idx})" class="w-7 h-7 rounded-lg ${isWaste ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-300' : 'bg-slate-100 hover:bg-amber-50 text-slate-400 hover:text-amber-700'} flex items-center justify-center transition cursor-pointer" title="${isWaste ? '불필요 표시 해제' : '안 써도 됐던 지출로 표시'}">💸</button>`
+        : '';
 
       return `
-        <div class="py-3 flex items-center justify-between gap-2.5">
+        <div class="py-3 flex items-center justify-between gap-2.5 ${isWaste ? 'bg-amber-50/40 -mx-2 px-2 rounded-xl' : ''}">
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${typeBadge} shrink-0">${escapeHtml(tx.category || tx.type)}</span>
+              ${wasteBadgeHtml}
               <p class="font-extrabold text-slate-900 truncate">${escapeHtml(tx.desc || tx.category || '내역 없음')}</p>
             </div>
             <p class="text-[11px] text-slate-400 mt-1">${tx.date || ''} · ${escapeHtml(tx.method || '결제수단 미지정')}${noteHtml}</p>
@@ -2227,6 +2512,7 @@
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-extrabold text-sm ${typeColor}">${formatKRW(tx.amount)}</span>
             <div class="flex items-center gap-1">
+              ${wasteBtnHtml}
               <button type="button" onclick="openEditTransaction(${rowId}, ${idx})" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-800 flex items-center justify-center transition cursor-pointer" title="수정">✏️</button>
               <button type="button" onclick="askDeleteTransaction(${rowId}, ${idx})" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 flex items-center justify-center transition cursor-pointer" title="삭제">🗑️</button>
             </div>
@@ -2251,26 +2537,36 @@
 
       const allTx = mobileData.transactions || [];
 
-      // 구분 탭 건수 업데이트
+      // 구분 탭 및 불필요 필터 건수 업데이트
       const cntExp = allTx.filter(t => t.type === '지출' || (!t.type)).length;
       const cntInc = allTx.filter(t => t.type === '수입').length;
       const cntSav = allTx.filter(t => t.type && t.type.indexOf('저축') !== -1).length;
+      const cntWaste = allTx.filter(t => isExpenseTx(t) && isUnnecessaryNote(t.note)).length;
       setElText('txTypeTabALL', `전체 ${allTx.length}`);
       setElText('txTypeTabEXP', `지출 ${cntExp}`);
       setElText('txTypeTabINC', `수입 ${cntInc}`);
       setElText('txTypeTabSAV', `저축 ${cntSav}`);
+      setElText('txUnnecessaryFilterLabel', `불필요만 보기 (${cntWaste}건)`);
+
+      const wasteFilterBtn = document.getElementById('txUnnecessaryFilterBtn');
+      if (wasteFilterBtn) {
+        wasteFilterBtn.className = txOnlyUnnecessary
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs transition cursor-pointer'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-50 hover:bg-amber-50 text-slate-600 border border-slate-200 transition cursor-pointer';
+      }
 
       const keyword = (document.getElementById('txSearchInput')?.value || '').trim().toLowerCase();
       const methodFilter = document.getElementById('txMethodFilter')?.value || 'ALL';
       const catFilter = document.getElementById('txCategoryFilter')?.value || 'ALL';
       const sortOrder = document.getElementById('txSortOrder')?.value || 'date_desc';
 
-      const isFiltering = keyword !== '' || methodFilter !== 'ALL' || catFilter !== 'ALL' || txTypeFilter !== 'ALL' || txDateFilter !== '';
+      const isFiltering = keyword !== '' || methodFilter !== 'ALL' || catFilter !== 'ALL' || txTypeFilter !== 'ALL' || txDateFilter !== '' || txOnlyUnnecessary;
 
       if (activeBar && activeText) {
         if (isFiltering) {
           const tags = [];
           if (txTypeFilter !== 'ALL') tags.push(txTypeFilter);
+          if (txOnlyUnnecessary) tags.push('💸 불필요만');
           if (catFilter !== 'ALL') tags.push(catFilter);
           if (methodFilter !== 'ALL') tags.push(methodFilter);
           if (txDateFilter) tags.push(txDateFilter);
@@ -2285,6 +2581,7 @@
       const filtered = allTx.filter(tx => {
         const matchType = txTypeFilter === 'ALL'
           || (txTypeFilter === '저축' ? (tx.type && tx.type.indexOf('저축') !== -1) : tx.type === txTypeFilter);
+        const matchWaste = !txOnlyUnnecessary || (isExpenseTx(tx) && isUnnecessaryNote(tx.note));
         const matchCat = catFilter === 'ALL' || tx.category === catFilter;
         const matchMethod = methodFilter === 'ALL' || (tx.method || '').indexOf(methodFilter) !== -1;
         const matchDate = !txDateFilter || tx.date === txDateFilter;
@@ -2293,7 +2590,7 @@
           || (tx.category || '').toLowerCase().indexOf(keyword) !== -1
           || (tx.method || '').toLowerCase().indexOf(keyword) !== -1
           || (tx.note || '').toLowerCase().indexOf(keyword) !== -1;
-        return matchType && matchCat && matchMethod && matchDate && matchKeyword;
+        return matchType && matchWaste && matchCat && matchMethod && matchDate && matchKeyword;
       });
 
       const sorted = [...filtered].sort((a, b) => {
@@ -2844,7 +3141,9 @@
       }
       document.getElementById('entryDate').value = tx.date || '';
       document.getElementById('entryDesc').value = tx.desc || '';
-      document.getElementById('entryRemarks').value = tx.note || '';
+      document.getElementById('entryRemarks').value = getCleanNoteText(tx.note || '');
+      const unnecChk = document.getElementById('entryUnnecessaryCheck');
+      if (unnecChk) unnecChk.checked = normalizedType === '지출' && isUnnecessaryNote(tx.note || '');
       if (tx.method) {
         const methodSelect = document.getElementById('entryMethod');
         const exists = Array.from(methodSelect.options).some(o => o.value === tx.method);
@@ -2942,15 +3241,20 @@
       } else {
         listEl.innerHTML = items.map((item, idx) => {
           const rowId = Number(item.row || 0);
+          const isWaste = isExpenseTx(item) && isUnnecessaryNote(item.note);
           return `
             <div class="py-3 flex items-center justify-between gap-2.5">
               <div class="min-w-0 flex-1">
-                <p class="font-extrabold text-slate-900 text-xs truncate">${escapeHtml(item.desc || categoryName)}</p>
+                <div class="flex items-center gap-1.5">
+                  ${isWaste ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 shrink-0">💸 불필요</span>` : ''}
+                  <p class="font-extrabold text-slate-900 text-xs truncate">${escapeHtml(item.desc || categoryName)}</p>
+                </div>
                 <p class="text-[11px] text-slate-400 mt-0.5">${item.date || ''} · ${escapeHtml(item.method || '결제수단 미지정')}</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="font-extrabold text-rose-600 text-sm">${formatKRW(item.amount)}</span>
                 <div class="flex items-center gap-1">
+                  <button type="button" onclick="toggleUnnecessaryTx(${rowId}, ${idx}); openCategoryDetailModal('${categoryName.replace(/'/g, "\\'")}');" class="w-7 h-7 rounded-lg ${isWaste ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-300' : 'bg-slate-100 hover:bg-amber-50 text-slate-400 hover:text-amber-700'} flex items-center justify-center transition cursor-pointer" title="${isWaste ? '불필요 표시 해제' : '불필요 지출로 표시'}">💸</button>
                   <button type="button" onclick="closeCategoryDetailModal(); openEditTransaction(${rowId}, ${idx});" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-800 flex items-center justify-center transition cursor-pointer" title="수정">✏️</button>
                   <button type="button" onclick="closeCategoryDetailModal(); askDeleteTransaction(${rowId}, ${idx});" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 flex items-center justify-center transition cursor-pointer" title="삭제">🗑️</button>
                 </div>
@@ -2979,6 +3283,8 @@
       document.getElementById('entryAmount').value = '';
       document.getElementById('entryDesc').value = '';
       document.getElementById('entryRemarks').value = '';
+      const unnecChk = document.getElementById('entryUnnecessaryCheck');
+      if (unnecChk) unnecChk.checked = false;
       setElText('entrySubmitBtn', '💾 구글 시트에 저장하기');
       selectEntryType('지출');
       document.getElementById('entryModal')?.classList.remove('hidden');
@@ -3002,6 +3308,11 @@
       const catSelect = document.getElementById('entryCategory');
       const opts = getCategoriesForType(type);
       catSelect.innerHTML = opts.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+      const unnecWrap = document.getElementById('entryUnnecessaryWrap');
+      const unnecChk = document.getElementById('entryUnnecessaryCheck');
+      if (unnecWrap) unnecWrap.classList.toggle('hidden', type !== '지출');
+      if (unnecChk && type !== '지출') unnecChk.checked = false;
     }
 
     async function submitNewEntry(e) {
@@ -3010,16 +3321,21 @@
       const rowIndex = document.getElementById('entryRowIndex').value.trim();
       const isEdit = rowIndex !== '';
 
+      const entryTypeVal = document.getElementById('entryType').value;
+      const rawRemarks = document.getElementById('entryRemarks').value.trim();
+      const markUnnecessary = entryTypeVal === '지출' && Boolean(document.getElementById('entryUnnecessaryCheck')?.checked);
+      const finalNote = setUnnecessaryTag(rawRemarks, markUnnecessary);
+
       const payload = {
         action: isEdit ? 'updateTransaction' : 'addTransaction',
         row: rowIndex,
-        type: document.getElementById('entryType').value,
+        type: entryTypeVal,
         amount: Number(document.getElementById('entryAmount').value),
         category: document.getElementById('entryCategory').value,
         date: document.getElementById('entryDate').value,
         desc: document.getElementById('entryDesc').value.trim(),
         method: document.getElementById('entryMethod').value,
-        note: document.getElementById('entryRemarks').value.trim()
+        note: finalNote
       };
 
       const btn = document.getElementById('entrySubmitBtn');
