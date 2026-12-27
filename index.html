@@ -176,6 +176,39 @@
           <span>변동지출 누적: <strong id="paceVarSpent" class="text-slate-900">₩0 (0.0%)</strong></span>
           <span>목표: <strong id="paceBudgetTarget" class="text-slate-900">₩0</strong></span>
         </div>
+
+        <!-- 4번: 오늘 남은 한도 실시간 브레이크 (현재 월 조회 시 표시) -->
+        <div id="todayBrakeBox" class="hidden pt-3 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold text-slate-700 flex items-center gap-1">
+              <span>🛑</span>
+              <span>오늘 남은 지출 한도</span>
+            </span>
+            <span id="todayBrakeRemaining" class="font-extrabold text-emerald-700">₩0 여유</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="todayBrakeBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>오늘 변동지출: <strong id="todayBrakeSpent" class="text-slate-900">₩0</strong></span>
+            <span>아침 기준 한도: <strong id="todayBrakeStartLimit" class="text-slate-700">₩0</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2-B. 🧊 충동구매 24h 쿨다운 보류함 슬림 요약 카드 -->
+      <section id="cooldownSummaryCard" onclick="openCooldownModal()" aria-label="충동구매 보류함" class="bg-white hover:bg-sky-50/40 active:scale-[0.99] rounded-2xl p-4 border border-sky-200/90 shadow-2xs flex items-center justify-between gap-3 transition cursor-pointer group">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-xl shrink-0">🧊</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h2 class="text-sm font-extrabold text-sky-950">충동구매 24h 보류함</h2>
+              <span id="cooldownCountBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">보류 0건</span>
+            </div>
+            <p id="cooldownSummarySub" class="text-[11px] text-slate-500 mt-0.5 truncate">🏆 참아서 아낀 돈 <strong id="cooldownSavedTotal" class="text-emerald-700">₩0</strong> · 살까 말까 고민될 때 담아두기</p>
+          </div>
+        </div>
+        <span class="text-xs font-extrabold text-sky-700 group-hover:text-sky-900 shrink-0">열기 ›</span>
       </section>
 
       <!-- 3. ✅ 고정지출 체크리스트 슬림 요약 카드 (클릭 시 팝업 모달 오픈) -->
@@ -400,6 +433,53 @@
         <div id="unnecessaryItemsWrap" class="hidden space-y-1.5 pt-2 border-t border-slate-100">
           <span class="text-[11px] font-extrabold text-slate-600 block">최근 표시한 불필요 항목</span>
           <div id="unnecessaryItemsList" class="divide-y divide-slate-100 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- 3-1. 🔍 6번: 주간 소비 비교 & 주말/연간 환산(×12) 절약 인사이트 -->
+      <section id="weeklyInsightCard" aria-label="주간 소비 비교 및 절약 인사이트" class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-teal-800 flex items-center gap-1.5">
+              <span>🔍</span>
+              <span>주간 비교 · 절약 인사이트</span>
+            </h2>
+            <p id="weeklyInsightPeriod" class="text-[11px] text-slate-400 mt-0.5">이번 주 vs 지난주 지출과 소비 패턴을 분석합니다</p>
+          </div>
+          <span id="weeklyDiffBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">비교 대기</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+            <span id="thisWeekLabel" class="text-[11px] font-semibold text-slate-500 block">이번 주 지출</span>
+            <span id="thisWeekAmt" class="text-base font-extrabold text-slate-900 mt-0.5 block">₩0</span>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+            <span id="lastWeekLabel" class="text-[11px] font-semibold text-slate-500 block">지난주 지출</span>
+            <span id="lastWeekAmt" class="text-base font-extrabold text-slate-600 mt-0.5 block">₩0</span>
+          </div>
+        </div>
+
+        <!-- 평일 vs 주말 비중 바 -->
+        <div id="weekendSplitWrap" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-slate-600">평일 vs 주말 소비 비중</span>
+            <span id="peakDowBadge" class="font-extrabold text-teal-800">최다 지출 요일: -</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+            <div id="weekdayRatioBar" class="h-full bg-teal-500 transition-all duration-300" style="width: 50%;"></div>
+            <div id="weekendRatioBar" class="h-full bg-rose-400 transition-all duration-300" style="width: 50%;"></div>
+          </div>
+          <div class="flex justify-between text-[10px] font-bold text-slate-500">
+            <span id="weekdayRatioText">평일 0% (₩0)</span>
+            <span id="weekendRatioText">주말 0% (₩0)</span>
+          </div>
+        </div>
+
+        <!-- 연간 환산 경고 (라떼 팩터 ×12) -->
+        <div id="annualProjectionWrap" class="hidden pt-2.5 border-t border-slate-100 space-y-2">
+          <span class="text-[11px] font-extrabold text-slate-700 block">☕ 이 페이스면 1년에 얼마? (연간 ×12 환산)</span>
+          <div id="annualProjectionList" class="space-y-1.5"></div>
         </div>
       </section>
 
@@ -644,6 +724,20 @@
 
       <form id="entryForm" onsubmit="submitNewEntry(event)" class="space-y-3.5">
         <input type="hidden" id="entryRowIndex" value="" />
+
+        <!-- ⚡ 1번: 자주 쓰는 원터치 프리셋 칩 바 -->
+        <div id="entryPresetSection" class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-teal-800">⚡ 자주 쓰는 원터치 프리셋</span>
+            <button type="button" onclick="saveCurrentFormAsPreset()" class="text-[10px] font-extrabold text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2 py-0.5 rounded-lg transition cursor-pointer">
+              ⭐ 현재 입력 저장
+            </button>
+          </div>
+          <div id="entryPresetBar" class="flex flex-wrap gap-1.5">
+            <!-- JS 렌더링 -->
+          </div>
+        </div>
+
         <!-- 구분 선택 (지출 / 수입 / 저축) -->
         <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-xl">
           <button type="button" onclick="selectEntryType('지출')" id="typeBtnExpense" class="py-2 rounded-lg text-xs font-extrabold bg-white text-rose-600 shadow-2xs transition cursor-pointer">지출</button>
@@ -672,10 +766,11 @@
           </div>
         </div>
 
-        <!-- 내용 (사용처/메모) -->
-        <div>
+        <!-- 내용 (사용처/메모) + 스마트 자동완성 -->
+        <div class="relative">
           <label for="entryDesc" class="block text-xs font-bold text-slate-700 mb-1">내용 (사용처 / 메모)</label>
-          <input type="text" id="entryDesc" required placeholder="예: 점심 김치찌개, 스타벅스 등" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <input type="text" id="entryDesc" required autocomplete="off" oninput="renderDescSuggestions(this.value)" onfocus="renderDescSuggestions(this.value)" placeholder="예: 점심 김치찌개, 스타벅스 등 (입력 시 자동 추천)" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <div id="entryDescSuggestions" class="hidden mt-1.5 bg-white border border-teal-200 rounded-xl shadow-md divide-y divide-slate-100 overflow-hidden text-xs"></div>
         </div>
 
         <!-- 결제수단 -->
@@ -913,6 +1008,58 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL 8: 🧊 충동구매 24시간 쿨다운 보류함 모달                         -->
+  <!-- ===================================================================== -->
+  <div id="cooldownModal" onclick="if(event.target===this) closeCooldownModal()" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-5 pb-3.5 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold text-sky-950">🧊 충동구매 24h 쿨다운 보류함</h3>
+          <p class="text-xs text-slate-500 mt-0.5">바로 결제하지 않고 하루만 미루면 충동구매가 확 줄어듭니다</p>
+        </div>
+        <button type="button" onclick="closeCooldownModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <!-- 참아서 아낀 돈 저금통 배너 -->
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-4 flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] text-emerald-100 font-semibold block">🏆 지금까지 참아서 아낀 돈</span>
+            <span id="cooldownModalSavedTotal" class="text-xl font-extrabold mt-0.5 block">₩0</span>
+          </div>
+          <span id="cooldownModalSavedCount" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-white/15 shrink-0">0회 성공</span>
+        </div>
+
+        <!-- 새 보류 항목 담기 -->
+        <form onsubmit="addCooldownItem(event)" class="bg-sky-50/70 border border-sky-200/80 rounded-2xl p-3.5 space-y-2.5">
+          <span class="font-extrabold text-sky-950 block">➕ 살까 말까 고민되는 항목 담기</span>
+          <div class="grid grid-cols-5 gap-2">
+            <input type="text" id="cooldownNameInput" required placeholder="상품명 (예: 새 운동화)" class="col-span-3 text-xs bg-white border border-sky-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <input type="number" id="cooldownAmountInput" required min="1" placeholder="금액(원)" class="col-span-2 text-xs font-extrabold bg-white border border-sky-200 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <select id="cooldownHoursInput" class="text-xs font-bold bg-white border border-sky-200 rounded-xl px-3 py-2 text-slate-700">
+              <option value="24">⏳ 24시간 대기</option>
+              <option value="72">⏳ 72시간(3일) 대기</option>
+            </select>
+            <button type="submit" class="flex-1 bg-sky-700 hover:bg-sky-800 text-white font-extrabold py-2 rounded-xl shadow-xs transition cursor-pointer">
+              🧊 보류함에 담기
+            </button>
+          </div>
+        </form>
+
+        <!-- 보류 목록 -->
+        <div class="space-y-2">
+          <span class="font-extrabold text-slate-700 block">보류 중인 항목</span>
+          <div id="cooldownItemList" class="space-y-2.5">
+            <!-- JS 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL 4: 🗑️ 거래 내역 삭제 확인 모달                                 -->
   <!-- ===================================================================== -->
   <div id="deleteConfirmModal" onclick="if(event.target===this) closeDeleteModal()" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -932,9 +1079,12 @@
     const STORAGE_KEY_URL = 'mobile_summary_gas_url_v1';
     const STORAGE_KEY_PIN = 'mobile_summary_gas_pin_v1';
     const STORAGE_KEY_CACHE = 'mobile_summary_cache_v1';
+    const STORAGE_KEY_PRESETS = 'money_custom_presets_v1';
+    const STORAGE_KEY_COOLDOWN = 'money_impulse_cooldown_v1';
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycby0xUoGW-fClaham6JLug2007Jq4lpj8_5wYXpBKm-oZKmutWXrVMbbwcQtoVCKEsg7tw/exec';
 
     let deferredPwaPrompt = null;
+    let descSuggestionCandidates = [];
 
     let currentYear = new Date().getFullYear();
     let currentMonth = new Date().getMonth() + 1;
@@ -1328,12 +1478,16 @@
                 ${subText ? `<p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(subText)}</p>` : ''}
               </div>
             </label>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
               <span class="font-extrabold ${item.checked ? 'text-slate-400' : 'text-slate-900'}">${formatKRW(item.amount)}</span>
               ${!item.checked ? `
-                <button type="button" onclick="recordFixedItemToTx(${idx})" title="거래내역에 지출 기록"
-                  class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[11px] transition cursor-pointer">
-                  + 기록
+                <button type="button" onclick="completeAndRecordFixedItem(${idx})" title="1탭으로 체크 완료 + 거래내역 지출 저장"
+                  class="px-2 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-[10px] shadow-2xs transition cursor-pointer">
+                  ✅ 완료+기록
+                </button>
+                <button type="button" onclick="recordFixedItemToTx(${idx})" title="입력 모달에서 수정 후 기록"
+                  class="w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold text-[11px] flex items-center justify-center transition cursor-pointer">
+                  ✏️
                 </button>` : `
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-extrabold text-[11px]">완료</span>`}
             </div>
@@ -1385,6 +1539,83 @@
         item.checked = !nextChecked;
         renderFixedChecklist();
         showToast('❌ 체크 반영 실패: ' + err.message, true);
+      }
+    }
+
+    async function completeAndRecordFixedItem(idx) {
+      const item = (mobileData.fixedChecklist || [])[idx];
+      if (!item) return;
+
+      const url = getGasUrl();
+      if (!url) {
+        showToast('먼저 우측 상단 [⚙️ 연동]에서 웹 앱 URL을 연결해 주세요.', true);
+        return;
+      }
+
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const availableCats = getCategoriesForType('지출');
+      const matchedCat = guessFixedExpenseCategory(item.name, availableCats);
+      const methods = getPaymentMethods();
+      const matchedMethod = (item.method && (
+        methods.find(m => m === item.method) ||
+        methods.find(m => m.includes(item.method) || item.method.includes(m)) ||
+        inferPaymentMethodFromText(item.method, methods)
+      )) || methods[0] || '';
+
+      item.checked = true;
+      renderFixedChecklist();
+      showToast(`⏳ '${item.name}' 납부 완료 + 지출 기록 처리 중...`);
+
+      try {
+        // 1. 체크박스 TRUE 반영
+        if (item.row && item.checkCol) {
+          const checkUrl = buildApiUrl(url, {
+            action: 'toggleFixedChecklist',
+            row: item.row,
+            col: item.checkCol,
+            checked: true
+          });
+          const res1 = await fetch(checkUrl, { method: 'GET', redirect: 'follow' });
+          const json1 = await res1.json();
+          if (json1.status === 'unauthorized') {
+            item.checked = false;
+            renderFixedChecklist();
+            handleUnauthorizedPin(json1.message);
+            return;
+          }
+          if (json1.status !== 'ok') {
+            throw new Error(json1.message || '체크박스 반영 실패');
+          }
+        }
+
+        // 2. 거래내역 시트에 지출 자동 기록
+        const addUrl = buildApiUrl(url, {
+          action: 'addTransaction',
+          type: '지출',
+          amount: Number(item.amount || 0),
+          category: matchedCat,
+          date: dateStr,
+          desc: item.name || '고정지출',
+          method: matchedMethod,
+          note: '[고정지출 체크리스트]'
+        });
+        const res2 = await fetch(addUrl, { method: 'GET', redirect: 'follow' });
+        const json2 = await res2.json();
+        if (json2.status === 'unauthorized') {
+          handleUnauthorizedPin(json2.message);
+          return;
+        }
+        if (json2.status === 'ok') {
+          showToast(`✅ '${item.name}' (${formatKRW(item.amount)}) 납부 완료 + 지출 기록 완료!`);
+          setTimeout(() => fetchMobileSummary(false), 900);
+        } else {
+          throw new Error(json2.message || '거래내역 기록 실패');
+        }
+      } catch (err) {
+        item.checked = false;
+        renderFixedChecklist();
+        showToast('❌ 동시 처리 실패: ' + err.message, true);
       }
     }
 
@@ -1520,7 +1751,7 @@
       setElText('kpiNetFlow', formatKRW(netFlowVal));
       renderPrevMonthComparison(s.income, s.expense, s.savings, netFlowVal);
 
-      // 2. 오늘의 소비 페이스
+      // 2. 오늘의 소비 페이스 + 4번: 오늘 남은 한도 브레이크
       const p = mobileData.pace || { budget: 0, varSpent: 0, remDaysText: '-', dailyLimit: 0, statusText: '동기화 대기' };
       const pct = p.budget > 0 ? Math.min(100, (p.varSpent / p.budget) * 100) : 0;
       setElText('paceBudgetTarget', formatKRW(p.budget));
@@ -1532,6 +1763,8 @@
       if (dailyLimitEl) {
         dailyLimitEl.innerHTML = `${formatKRW(p.dailyLimit)} <span class="text-xs font-medium text-slate-400">/ 일</span>`;
       }
+      renderTodayBrake(p);
+      renderCooldownSummary();
 
       const paceCard = document.getElementById('paceCard');
       const paceBadge = document.getElementById('paceStatusBadge');
@@ -1589,8 +1822,9 @@
       setElText('nwTotalAssets', formatKRW(nw.assets));
       setElText('nwTotalLiabilities', formatKRW(nw.liabilities));
 
-      // 7. 분석 탭: 절약 가능 리포트 · 월별 추이 차트 · 카테고리별 예산 소진율 · 도넛 차트
+      // 7. 분석 탭: 절약 가능 리포트 · 주간/연간 인사이트 · 월별 추이 차트 · 카테고리별 예산 소진율 · 도넛 차트
       renderUnnecessaryReport();
+      renderWeeklyInsights();
       renderCategoryBudgets();
       const cats = [...mobileData.categories].sort((a, b) => b.amount - a.amount);
       const catSum = cats.reduce((acc, cur) => acc + cur.amount, 0);
@@ -2221,6 +2455,642 @@
 
     function openEntryModalForSelectedDate() {
       openEntryModal(selectedCalendarDate || '');
+    }
+
+    /* =====================================================================
+       🛑 4번: '오늘 남은 한도' 실시간 브레이크 (아침 기준 한도 역산)
+       ===================================================================== */
+    function computeTodayBrakeStatus(pace, transactions, todayObj = new Date()) {
+      const budget = Number((pace && pace.budget) || 0);
+      const varSpent = Number((pace && pace.varSpent) || 0);
+      if (budget <= 0) return { active: false };
+
+      const ty = todayObj.getFullYear();
+      const tm = todayObj.getMonth() + 1;
+      const td = todayObj.getDate();
+      const todayKey = `${ty}-${String(tm).padStart(2, '0')}-${String(td).padStart(2, '0')}`;
+
+      const todayVarSpent = (transactions || []).reduce((acc, tx) => {
+        if (tx.date === todayKey && isExpenseTx(tx) && !/고정지출/.test(String(tx.note || ''))) {
+          return acc + Number(tx.amount || 0);
+        }
+        return acc;
+      }, 0);
+
+      let remDays = 0;
+      const remMatch = String((pace && pace.remDaysText) || '').match(/(\d+)/);
+      if (remMatch) {
+        remDays = Number(remMatch[1]);
+      } else {
+        const lastDay = new Date(ty, tm, 0).getDate();
+        remDays = Math.max(1, lastDay - td + 1);
+      }
+
+      const spentBeforeToday = Math.max(0, varSpent - todayVarSpent);
+      const morningRemainingBudget = Math.max(0, budget - spentBeforeToday);
+      const todayStartLimit = remDays > 0
+        ? Math.round(morningRemainingBudget / remDays)
+        : Math.max(0, Number((pace && pace.dailyLimit) || 0));
+      const todayRemaining = todayStartLimit - todayVarSpent;
+      const usedPct = todayStartLimit > 0 ? Math.min(100, (todayVarSpent / todayStartLimit) * 100) : (todayVarSpent > 0 ? 100 : 0);
+
+      return {
+        active: true,
+        todayKey,
+        todayVarSpent,
+        todayStartLimit,
+        todayRemaining,
+        usedPct,
+        isOver: todayRemaining < 0
+      };
+    }
+
+    function renderTodayBrake(pace) {
+      const box = document.getElementById('todayBrakeBox');
+      if (!box) return;
+      const today = new Date();
+      const isCurrentMonth = currentYear === today.getFullYear() && currentMonth === (today.getMonth() + 1);
+      if (!isCurrentMonth) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const st = computeTodayBrakeStatus(pace, mobileData.transactions || [], today);
+      if (!st.active) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      setElText('todayBrakeSpent', formatKRW(st.todayVarSpent));
+      setElText('todayBrakeStartLimit', formatKRW(st.todayStartLimit));
+
+      const remEl = document.getElementById('todayBrakeRemaining');
+      const barEl = document.getElementById('todayBrakeBar');
+      if (remEl) {
+        if (st.isOver) {
+          remEl.textContent = `🔴 ${formatKRW(Math.abs(st.todayRemaining))} 초과!`;
+          remEl.className = 'font-extrabold text-rose-600';
+        } else if (st.usedPct >= 75) {
+          remEl.textContent = `🟡 ${formatKRW(st.todayRemaining)} 남음`;
+          remEl.className = 'font-extrabold text-amber-700';
+        } else {
+          remEl.textContent = `🟢 ${formatKRW(st.todayRemaining)} 여유`;
+          remEl.className = 'font-extrabold text-emerald-700';
+        }
+      }
+      if (barEl) {
+        barEl.style.width = `${st.usedPct.toFixed(1)}%`;
+        barEl.className = st.isOver
+          ? 'h-full bg-rose-500 rounded-full transition-all duration-300'
+          : (st.usedPct >= 75
+            ? 'h-full bg-amber-500 rounded-full transition-all duration-300'
+            : 'h-full bg-emerald-500 rounded-full transition-all duration-300');
+      }
+    }
+
+    /* =====================================================================
+       🧊 5번: 충동구매 24h 쿨다운 보류함 & 참아서 아낀 돈 저금통
+       ===================================================================== */
+    function loadCooldownState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_COOLDOWN);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            items: Array.isArray(parsed.items) ? parsed.items : [],
+            savedTotal: Number(parsed.savedTotal || 0),
+            savedCount: Number(parsed.savedCount || 0)
+          };
+        }
+      } catch (e) {}
+      return { items: [], savedTotal: 0, savedCount: 0 };
+    }
+
+    function saveCooldownState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY_COOLDOWN, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function renderCooldownSummary() {
+      const state = loadCooldownState();
+      const pendingAmt = state.items.reduce((acc, cur) => acc + Number(cur.amount || 0), 0);
+      setElText('cooldownCountBadge', state.items.length > 0 ? `보류 ${state.items.length}건 · ${formatCompactKRW(pendingAmt)}` : '보류 0건');
+      setElText('cooldownSavedTotal', formatKRW(state.savedTotal));
+      setElText('cooldownModalSavedTotal', formatKRW(state.savedTotal));
+      setElText('cooldownModalSavedCount', `${state.savedCount}회 절약 성공`);
+    }
+
+    function formatRemainingCooldown(unlockAtMs) {
+      const diff = unlockAtMs - Date.now();
+      if (diff <= 0) return { ready: true, text: '✅ 쿨다운 완료! 지금도 꼭 필요한가요?' };
+      const totalMins = Math.ceil(diff / 60000);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      return { ready: false, text: `⏳ ${hrs}시간 ${mins}분 남음` };
+    }
+
+    function renderCooldownList() {
+      renderCooldownSummary();
+      const listEl = document.getElementById('cooldownItemList');
+      if (!listEl) return;
+
+      const state = loadCooldownState();
+      if (state.items.length === 0) {
+        listEl.innerHTML = `<p class="py-6 text-center text-slate-400 bg-slate-50 rounded-xl">보류 중인 항목이 없습니다. 충동구매가 고민될 때 바로 결제하지 말고 여기에 담아 보세요!</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.items.map(it => {
+        const rem = formatRemainingCooldown(Number(it.unlockAt || 0));
+        return `
+          <div class="bg-slate-50 border ${rem.ready ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200'} rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-extrabold text-slate-900 text-xs truncate">${escapeHtml(it.name)}</p>
+                <p class="text-[11px] font-bold mt-0.5 ${rem.ready ? 'text-emerald-700' : 'text-sky-700'}">${rem.text}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="font-extrabold text-sm text-slate-900">${formatKRW(it.amount)}</span>
+                <button type="button" onclick="deleteCooldownItem('${it.id}')" title="삭제" class="w-6 h-6 rounded-lg bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 flex items-center justify-center text-[10px] cursor-pointer">✕</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="markCooldownSaved('${it.id}')" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] transition cursor-pointer">
+                🙌 안 사길 잘했다!
+              </button>
+              <button type="button" onclick="markCooldownBought('${it.id}')" class="py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-[11px] transition cursor-pointer">
+                🛒 구매함 (기록)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCooldownModal() {
+      renderCooldownList();
+      document.getElementById('cooldownModal')?.classList.remove('hidden');
+    }
+
+    function closeCooldownModal() {
+      document.getElementById('cooldownModal')?.classList.add('hidden');
+    }
+
+    function addCooldownItem(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('cooldownNameInput');
+      const amtEl = document.getElementById('cooldownAmountInput');
+      const hrsEl = document.getElementById('cooldownHoursInput');
+      const name = (nameEl ? nameEl.value : '').trim();
+      const amount = Number(amtEl ? amtEl.value : 0);
+      const hours = Number(hrsEl ? hrsEl.value : 24);
+      if (!name || amount <= 0) return;
+
+      const state = loadCooldownState();
+      state.items.unshift({
+        id: 'cd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        amount,
+        hours,
+        createdAt: Date.now(),
+        unlockAt: Date.now() + hours * 3600 * 1000
+      });
+      saveCooldownState(state);
+      if (nameEl) nameEl.value = '';
+      if (amtEl) amtEl.value = '';
+      renderCooldownList();
+      showToast(`🧊 '${name}'을(를) ${hours}시간 보류함에 담았습니다!`);
+    }
+
+    function markCooldownSaved(id) {
+      const state = loadCooldownState();
+      const idx = state.items.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const [removed] = state.items.splice(idx, 1);
+      state.savedTotal += Number(removed.amount || 0);
+      state.savedCount += 1;
+      saveCooldownState(state);
+      renderCooldownList();
+      showToast(`🎉 '${removed.name}' 참아서 ${formatKRW(removed.amount)} 절약 성공!`);
+    }
+
+    function markCooldownBought(id) {
+      const state = loadCooldownState();
+      const idx = state.items.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const [removed] = state.items.splice(idx, 1);
+      saveCooldownState(state);
+      renderCooldownList();
+      closeCooldownModal();
+      openEntryModal();
+      selectEntryType('지출');
+      document.getElementById('entryDesc').value = removed.name || '';
+      document.getElementById('entryAmount').value = removed.amount || '';
+      const cats = getCategoriesForType('지출');
+      document.getElementById('entryCategory').value = inferCategoryFromText(removed.name, '지출', cats);
+      showToast(`🛒 '${removed.name}' 입력창에 채워두었습니다.`);
+    }
+
+    function deleteCooldownItem(id) {
+      const state = loadCooldownState();
+      state.items = state.items.filter(i => i.id !== id);
+      saveCooldownState(state);
+      renderCooldownList();
+    }
+
+    /* =====================================================================
+       ⚡ 1번: 자주 쓰는 원터치 프리셋 & 사용처 스마트 자동완성
+       ===================================================================== */
+    function loadCustomPresets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PRESETS);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomPresets(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function buildAutoPresets(transactions, limit = 6) {
+      const map = {};
+      (transactions || []).forEach(tx => {
+        const desc = String(tx.desc || '').trim();
+        if (!desc || desc === '-') return;
+        const key = desc.toLowerCase();
+        if (!map[key]) {
+          map[key] = {
+            desc,
+            type: tx.type || '지출',
+            category: tx.category || '기타지출',
+            method: tx.method || '',
+            sumAmount: 0,
+            count: 0,
+            latestDate: tx.date || ''
+          };
+        }
+        map[key].sumAmount += Number(tx.amount || 0);
+        map[key].count += 1;
+        if (String(tx.date || '') >= String(map[key].latestDate || '')) {
+          map[key].latestDate = tx.date || '';
+          map[key].category = tx.category || map[key].category;
+          map[key].method = tx.method || map[key].method;
+          map[key].type = tx.type || map[key].type;
+        }
+      });
+
+      return Object.values(map)
+        .sort((a, b) => (b.count - a.count) || String(b.latestDate).localeCompare(String(a.latestDate)))
+        .slice(0, limit)
+        .map(it => ({
+          desc: it.desc,
+          type: it.type,
+          category: it.category,
+          method: it.method,
+          amount: Math.round(it.sumAmount / Math.max(1, it.count)),
+          count: it.count,
+          custom: false
+        }));
+    }
+
+    function getMergedPresets() {
+      const custom = loadCustomPresets().map(p => ({ ...p, custom: true }));
+      const customKeys = new Set(custom.map(p => String(p.desc || '').toLowerCase()));
+      const auto = buildAutoPresets(mobileData.transactions || [], 8).filter(p => !customKeys.has(p.desc.toLowerCase()));
+      return [...custom, ...auto].slice(0, 8);
+    }
+
+    function renderEntryPresets() {
+      const bar = document.getElementById('entryPresetBar');
+      if (!bar) return;
+      const presets = getMergedPresets();
+      if (presets.length === 0) {
+        bar.innerHTML = `<span class="text-[11px] text-slate-400">거래를 입력하거나 [⭐ 현재 입력 저장]으로 원터치 프리셋을 만들어 보세요.</span>`;
+        return;
+      }
+
+      bar.innerHTML = presets.map((p, idx) => {
+        const badgeIcon = p.custom ? '⭐' : '⚡';
+        const delBtn = p.custom
+          ? `<span onclick="event.stopPropagation(); deleteCustomPreset('${p.desc.replace(/'/g, "\\'")}')" class="ml-1 text-slate-400 hover:text-rose-600 font-bold" title="프리셋 삭제">✕</span>`
+          : '';
+        return `
+          <button type="button" onclick="applyEntryPreset(${idx})"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${p.custom ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200' : 'bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200/80'} transition cursor-pointer max-w-full">
+            <span>${badgeIcon}</span>
+            <span class="truncate max-w-[110px]">${escapeHtml(p.desc)}</span>
+            <span class="text-[10px] opacity-70">${formatCompactKRW(p.amount)}</span>
+            ${delBtn}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function applyEntryPreset(idx) {
+      const presets = getMergedPresets();
+      const p = presets[idx];
+      if (!p) return;
+
+      const normalizedType = String(p.type || '').includes('수입') ? '수입' : (String(p.type || '').includes('저축') ? '저축' : '지출');
+      selectEntryType(normalizedType);
+
+      const catSelect = document.getElementById('entryCategory');
+      if (catSelect && p.category) {
+        const hasOpt = Array.from(catSelect.options).some(o => o.value === p.category);
+        if (hasOpt) catSelect.value = p.category;
+      }
+      document.getElementById('entryDesc').value = p.desc || '';
+      if (p.amount > 0) document.getElementById('entryAmount').value = String(p.amount);
+
+      const methodSelect = document.getElementById('entryMethod');
+      if (methodSelect && p.method) {
+        const methods = getPaymentMethods();
+        const matchM = methods.find(m => m === p.method) || inferPaymentMethodFromText(p.method, methods);
+        if (matchM) methodSelect.value = matchM;
+      }
+      document.getElementById('entryDescSuggestions')?.classList.add('hidden');
+      document.getElementById('entryAmount')?.focus();
+      showToast(`⚡ '${p.desc}' 프리셋 적용됨 (금액 확인 후 저장하세요)`);
+    }
+
+    function saveCurrentFormAsPreset() {
+      const desc = (document.getElementById('entryDesc')?.value || '').trim();
+      const amount = Number(document.getElementById('entryAmount')?.value || 0);
+      const type = document.getElementById('entryType')?.value || '지출';
+      const category = document.getElementById('entryCategory')?.value || '기타지출';
+      const method = document.getElementById('entryMethod')?.value || '';
+
+      if (!desc) {
+        showToast('프리셋으로 저장할 내용(사용처)을 먼저 입력해 주세요.', true);
+        return;
+      }
+      const list = loadCustomPresets().filter(p => String(p.desc || '').toLowerCase() !== desc.toLowerCase());
+      list.unshift({ desc, amount, type, category, method });
+      saveCustomPresets(list.slice(0, 8));
+      renderEntryPresets();
+      showToast(`⭐ '${desc}' 원터치 프리셋으로 저장되었습니다!`);
+    }
+
+    function deleteCustomPreset(desc) {
+      const list = loadCustomPresets().filter(p => p.desc !== desc);
+      saveCustomPresets(list);
+      renderEntryPresets();
+      showToast(`프리셋 '${desc}' 삭제됨`);
+    }
+
+    function renderDescSuggestions(queryText) {
+      const box = document.getElementById('entryDescSuggestions');
+      if (!box) return;
+      const q = String(queryText || '').trim().toLowerCase();
+      if (!q) {
+        box.classList.add('hidden');
+        descSuggestionCandidates = [];
+        return;
+      }
+
+      const pool = [...loadCustomPresets(), ...buildAutoPresets(mobileData.transactions || [], 50)];
+      const seen = new Set();
+      descSuggestionCandidates = [];
+      for (let i = 0; i < pool.length; i++) {
+        const p = pool[i];
+        const key = String(p.desc || '').toLowerCase();
+        if (!key || seen.has(key)) continue;
+        if (key.includes(q) && key !== q) {
+          seen.add(key);
+          descSuggestionCandidates.push(p);
+          if (descSuggestionCandidates.length >= 5) break;
+        }
+      }
+
+      if (descSuggestionCandidates.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      box.innerHTML = descSuggestionCandidates.map((s, idx) => `
+        <button type="button" onclick="applyDescSuggestion(${idx})" class="w-full text-left px-3 py-2 hover:bg-teal-50 flex items-center justify-between gap-2 transition cursor-pointer">
+          <div class="min-w-0">
+            <p class="font-extrabold text-slate-900 truncate">${escapeHtml(s.desc)}</p>
+            <p class="text-[10px] text-slate-400">${escapeHtml(s.category)} · ${escapeHtml(s.method || '기본 결제수단')}</p>
+          </div>
+          <span class="text-[11px] font-bold text-teal-700 shrink-0">${s.amount > 0 ? formatKRW(s.amount) : ''}</span>
+        </button>
+      `).join('');
+    }
+
+    function applyDescSuggestion(idx) {
+      const s = descSuggestionCandidates[idx];
+      if (!s) return;
+      const normalizedType = String(s.type || '').includes('수입') ? '수입' : (String(s.type || '').includes('저축') ? '저축' : '지출');
+      selectEntryType(normalizedType);
+      document.getElementById('entryDesc').value = s.desc || '';
+      const catSelect = document.getElementById('entryCategory');
+      if (catSelect && s.category && Array.from(catSelect.options).some(o => o.value === s.category)) {
+        catSelect.value = s.category;
+      }
+      const methodSelect = document.getElementById('entryMethod');
+      if (methodSelect && s.method) {
+        const methods = getPaymentMethods();
+        const matchM = methods.find(m => m === s.method) || inferPaymentMethodFromText(s.method, methods);
+        if (matchM) methodSelect.value = matchM;
+      }
+      const amtEl = document.getElementById('entryAmount');
+      if (amtEl && !amtEl.value && s.amount > 0) {
+        amtEl.value = String(s.amount);
+      }
+      document.getElementById('entryDescSuggestions')?.classList.add('hidden');
+    }
+
+    /* =====================================================================
+       🔍 6번: 주간 소비 비교 & 주말/연간 환산(×12) 절약 인사이트
+       ===================================================================== */
+    function getMondayOfDate(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const dow = d.getDay();
+      const diff = dow === 0 ? -6 : (1 - dow);
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function formatYmd(dateObj) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+    }
+
+    function computeWeeklyAndAnnualInsights(transactions, targetYear, targetMonth, todayObj = new Date()) {
+      const expTx = (transactions || []).filter(tx => isExpenseTx(tx) && tx.date);
+      if (expTx.length === 0) return { hasData: false };
+
+      // 기준 날짜: 현재 조회월이 오늘의 월이면 오늘, 아니면 해당 월의 마지막 기록일
+      let anchorDate;
+      if (targetYear === todayObj.getFullYear() && targetMonth === (todayObj.getMonth() + 1)) {
+        anchorDate = new Date(todayObj.getFullYear(), todayObj.getMonth(), todayObj.getDate());
+      } else {
+        const sortedDates = expTx.map(t => t.date).sort();
+        const lastParts = sortedDates[sortedDates.length - 1].split('-').map(Number);
+        anchorDate = new Date(lastParts[0], lastParts[1] - 1, lastParts[2]);
+      }
+
+      const thisMon = getMondayOfDate(anchorDate);
+      const thisSun = new Date(thisMon.getFullYear(), thisMon.getMonth(), thisMon.getDate() + 6);
+      const lastMon = new Date(thisMon.getFullYear(), thisMon.getMonth(), thisMon.getDate() - 7);
+      const lastSun = new Date(thisMon.getFullYear(), thisMon.getMonth(), thisMon.getDate() - 1);
+
+      const thisMonKey = formatYmd(thisMon);
+      const thisSunKey = formatYmd(thisSun);
+      const lastMonKey = formatYmd(lastMon);
+      const lastSunKey = formatYmd(lastSun);
+
+      let thisWeekAmt = 0;
+      let lastWeekAmt = 0;
+      let weekdayAmt = 0;
+      let weekendAmt = 0;
+      const dowSums = [0, 0, 0, 0, 0, 0, 0];
+      const catSums = {};
+      let wasteAmt = 0;
+
+      expTx.forEach(tx => {
+        const amt = Number(tx.amount || 0);
+        if (tx.date >= thisMonKey && tx.date <= thisSunKey) thisWeekAmt += amt;
+        else if (tx.date >= lastMonKey && tx.date <= lastSunKey) lastWeekAmt += amt;
+
+        const parts = tx.date.split('-').map(Number);
+        if (parts.length === 3) {
+          const dow = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
+          dowSums[dow] += amt;
+          if (dow === 0 || dow === 6) weekendAmt += amt;
+          else weekdayAmt += amt;
+        }
+
+        const cat = tx.category || '기타지출';
+        catSums[cat] = (catSums[cat] || 0) + amt;
+        if (isUnnecessaryNote(tx.note)) wasteAmt += amt;
+      });
+
+      const dowNames = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+      let peakDowIdx = 0;
+      for (let i = 1; i < 7; i++) {
+        if (dowSums[i] > dowSums[peakDowIdx]) peakDowIdx = i;
+      }
+
+      const totalExp = weekdayAmt + weekendAmt;
+      const weekdayPct = totalExp > 0 ? (weekdayAmt / totalExp) * 100 : 0;
+      const weekendPct = totalExp > 0 ? (weekendAmt / totalExp) * 100 : 0;
+
+      // 연간 환산 경고 카드 (×12): #불필요 최우선 + 소비성 상위 카테고리 최대 3개
+      const annualItems = [];
+      if (wasteAmt > 0) {
+        annualItems.push({
+          label: '💸 안 써도 됐던 지출',
+          monthly: wasteAmt,
+          annual: wasteAmt * 12,
+          tone: 'amber'
+        });
+      }
+      const watchCats = Object.entries(catSums)
+        .filter(([name]) => !['주거/통신', '의료/건강', '경조사/회비', '교육/자기계발'].includes(name))
+        .sort((a, b) => b[1] - a[1]);
+      for (let i = 0; i < watchCats.length && annualItems.length < 3; i++) {
+        annualItems.push({
+          label: `🏷️ ${watchCats[i][0]}`,
+          monthly: watchCats[i][1],
+          annual: watchCats[i][1] * 12,
+          tone: 'slate'
+        });
+      }
+
+      return {
+        hasData: true,
+        thisWeekLabel: `이번 주 (${thisMon.getMonth() + 1}/${thisMon.getDate()}~${thisSun.getMonth() + 1}/${thisSun.getDate()})`,
+        lastWeekLabel: `지난주 (${lastMon.getMonth() + 1}/${lastMon.getDate()}~${lastSun.getMonth() + 1}/${lastSun.getDate()})`,
+        thisWeekAmt,
+        lastWeekAmt,
+        weekDiff: thisWeekAmt - lastWeekAmt,
+        weekdayAmt,
+        weekendAmt,
+        weekdayPct,
+        weekendPct,
+        peakDowName: dowNames[peakDowIdx],
+        peakDowAmt: dowSums[peakDowIdx],
+        annualItems
+      };
+    }
+
+    function renderWeeklyInsights() {
+      const diffBadge = document.getElementById('weeklyDiffBadge');
+      const splitWrap = document.getElementById('weekendSplitWrap');
+      const annualWrap = document.getElementById('annualProjectionWrap');
+      const annualList = document.getElementById('annualProjectionList');
+      if (!diffBadge) return;
+
+      const info = computeWeeklyAndAnnualInsights(mobileData.transactions || [], currentYear, currentMonth, new Date());
+      if (!info.hasData) {
+        setElText('thisWeekLabel', '이번 주 지출');
+        setElText('lastWeekLabel', '지난주 지출');
+        setElText('thisWeekAmt', '₩0');
+        setElText('lastWeekAmt', '₩0');
+        diffBadge.textContent = '비교 대기';
+        diffBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0';
+        if (splitWrap) splitWrap.classList.add('hidden');
+        if (annualWrap) annualWrap.classList.add('hidden');
+        return;
+      }
+
+      setElText('thisWeekLabel', info.thisWeekLabel);
+      setElText('lastWeekLabel', info.lastWeekLabel);
+      setElText('thisWeekAmt', formatKRW(info.thisWeekAmt));
+      setElText('lastWeekAmt', formatKRW(info.lastWeekAmt));
+
+      if (info.lastWeekAmt <= 0) {
+        diffBadge.textContent = '지난주 기록 없음';
+        diffBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0';
+      } else if (info.weekDiff < 0) {
+        const pct = Math.abs((info.weekDiff / info.lastWeekAmt) * 100).toFixed(0);
+        diffBadge.textContent = `▼ ${formatCompactKRW(Math.abs(info.weekDiff))} 절약 (-${pct}%)`;
+        diffBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
+      } else if (info.weekDiff > 0) {
+        const pct = Math.abs((info.weekDiff / info.lastWeekAmt) * 100).toFixed(0);
+        diffBadge.textContent = `▲ ${formatCompactKRW(info.weekDiff)} 증가 (+${pct}%)`;
+        diffBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 shrink-0';
+      } else {
+        diffBadge.textContent = '지난주와 동일';
+        diffBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 shrink-0';
+      }
+
+      if (splitWrap) {
+        splitWrap.classList.remove('hidden');
+        setElText('peakDowBadge', `최다 지출: ${info.peakDowName} (${formatCompactKRW(info.peakDowAmt)})`);
+        const wdBar = document.getElementById('weekdayRatioBar');
+        const weBar = document.getElementById('weekendRatioBar');
+        if (wdBar) wdBar.style.width = `${info.weekdayPct.toFixed(1)}%`;
+        if (weBar) weBar.style.width = `${info.weekendPct.toFixed(1)}%`;
+        setElText('weekdayRatioText', `평일 ${info.weekdayPct.toFixed(0)}% (${formatKRW(info.weekdayAmt)})`);
+        setElText('weekendRatioText', `주말 ${info.weekendPct.toFixed(0)}% (${formatKRW(info.weekendAmt)})`);
+      }
+
+      if (annualWrap && annualList) {
+        if (info.annualItems.length > 0) {
+          annualWrap.classList.remove('hidden');
+          annualList.innerHTML = info.annualItems.map(a => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${a.tone === 'amber' ? 'bg-amber-50/70 border-amber-200 text-amber-950' : 'bg-slate-50 border-slate-200/80 text-slate-800'} text-xs">
+              <div class="min-w-0">
+                <span class="font-extrabold truncate block">${escapeHtml(a.label)}</span>
+                <span class="text-[10px] opacity-75">월 ${formatKRW(a.monthly)} 페이스</span>
+              </div>
+              <span class="font-extrabold shrink-0 ${a.tone === 'amber' ? 'text-amber-800' : 'text-rose-600'}">연 ${formatKRW(a.annual)}</span>
+            </div>
+          `).join('');
+        } else {
+          annualWrap.classList.add('hidden');
+        }
+      }
     }
 
     /* =====================================================================
@@ -3287,6 +4157,8 @@
       if (unnecChk) unnecChk.checked = false;
       setElText('entrySubmitBtn', '💾 구글 시트에 저장하기');
       selectEntryType('지출');
+      renderEntryPresets();
+      document.getElementById('entryDescSuggestions')?.classList.add('hidden');
       document.getElementById('entryModal')?.classList.remove('hidden');
     }
 
