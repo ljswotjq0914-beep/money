@@ -798,7 +798,7 @@
             <label for="batchRawText" class="font-extrabold text-slate-700">1단계: 결제 문자 / 알림 붙여넣기</label>
             <button type="button" onclick="fillBatchSampleText()" class="text-[11px] font-bold text-teal-700 hover:underline cursor-pointer">예시 넣기</button>
           </div>
-          <textarea id="batchRawText" rows="5" placeholder="[Web발신]&#10;삼성카드 승인 12/25 14:20 12,500원 일시불 스타벅스&#10;MG새마을금고 출금 8,900원 배달의민족&#10;또는 간편 입력: 12/25 점심 김치찌개 9500"
+          <textarea id="batchRawText" rows="5" placeholder="삼성8508승인 이*섭&#10;11,600원 일시불&#10;12/26 11:48 버거킹용인동백점&#10;누적6,184,877원&#10;또는 간편 입력: 12/25 점심 김치찌개 9500"
             class="w-full text-xs bg-slate-50 border border-slate-300 rounded-2xl p-3 text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
           <div class="flex items-center gap-2">
             <button type="button" onclick="parseBatchInputText()" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-extrabold py-2.5 rounded-xl shadow-xs transition cursor-pointer">
@@ -2349,8 +2349,8 @@
         return '';
       };
 
-      if (/삼성카드|taptap|탭탭/.test(lower)) return findMethod(['삼성카드', 'taptap']) || availableMethods[0] || '';
-      if (/우리카드|da@|카드의정석|discount/.test(lower)) return findMethod(['DA@', '카드의정석']) || availableMethods[0] || '';
+      if (/삼성\s*\d{4}|삼성카드|taptap|탭탭/.test(lower)) return findMethod(['삼성카드', 'taptap']) || availableMethods[0] || '';
+      if (/우리\s*\d{4}|우리카드|da@|카드의정석|discount/.test(lower)) return findMethod(['DA@', '카드의정석']) || availableMethods[0] || '';
       if (/네이버페이|카카오페이|토스페이|애플페이|삼성페이|간편결제|페이결제|현금/.test(lower)) {
         return findMethod(['현금/간편결제', '간편결제', '현금']) || availableMethods[0] || '';
       }
@@ -2412,6 +2412,59 @@
       return pick('기타지출') || availableCats[0] || '기타지출';
     }
 
+    const CARD_SMS_HEADER_RE = /^(?:삼성|우리|신한|국민|kb|현대|롯데|하나|비씨|bc|농협|nh)\s*(?:카드)?\s*\d{0,4}\s*(?:승인취소|결제취소|승인|취소|결제)/i;
+
+    function stripCardNoiseForAmount(text) {
+      return String(text || '')
+        .replace(/(?:잔액|누적|한도)\s*[:：]?\s*[0-9,]+\s*원?/g, ' ')
+        .replace(/(?:삼성|우리|신한|국민|kb|현대|롯데|하나|비씨|bc|농협|nh)\s*(?:카드)?\s*\d{4}/gi, ' ')
+        .replace(/\d{1,2}:\d{2}(?::\d{2})?/g, ' ')
+        .replace(/\(\d{4}\)|\d+\*\d+\*?/g, ' ');
+    }
+
+    function extractDateFromText(text, defaultYear, defaultDateStr) {
+      let m;
+      if ((m = text.match(/(20\d{2})[-./](\d{1,2})[-./](\d{1,2})/))) {
+        return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+      }
+      if ((m = text.match(/(?<!\d)(\d{1,2})[-./](\d{1,2})(?!\d)/))) {
+        const mm = Number(m[1]);
+        const dd = Number(m[2]);
+        if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+          return `${defaultYear}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+        }
+      }
+      if ((m = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/))) {
+        const mm = Number(m[1]);
+        const dd = Number(m[2]);
+        if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+          return `${defaultYear}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+        }
+      }
+      return defaultDateStr;
+    }
+
+    function cleanStoreDescription(rawText) {
+      return String(rawText || '')
+        .replace(/\[(?:web|웹)\s*발신\]/gi, ' ')
+        .replace(/(?:잔액|누적|한도)\s*[:：]?\s*[0-9,]+\s*원?/g, ' ')
+        .replace(/20\d{2}[-./]\d{1,2}[-./]\d{1,2}/g, ' ')
+        .replace(/(?<!\d)\d{1,2}[-./]\d{1,2}(?!\d)/g, ' ')
+        .replace(/\d{1,2}\s*월\s*\d{1,2}\s*일/g, ' ')
+        .replace(/\d{1,2}:\d{2}(?::\d{2})?/g, ' ')
+        .replace(/([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{2,})\s*원/g, ' ')
+        .replace(/\(\d{4}\)|\d+\*\d+\*?/g, ' ')
+        .replace(/(?:삼성|우리|신한|국민|kb|현대|롯데|하나|비씨|bc|농협|nh)\s*(?:카드)?\s*\d{4}/gi, ' ')
+        .replace(/삼성카드\s*taptap\s*s?|삼성카드|우리카드|신한카드|국민카드|현대카드|롯데카드|하나카드|비씨카드|mg새마을금고|새마을금고|우리은행|카카오뱅크|신한은행|국민은행|토스뱅크|네이버페이|카카오페이|토스페이/gi, ' ')
+        .replace(/체크카드|신용카드|간편결제|계좌이체|현금/g, ' ')
+        .replace(/승인취소|결제취소|일시불|\d+개월|할부|승인|결제|출금|입금|이체|이용|완료|님|고객님|사용/g, ' ')
+        .replace(/[가-힣]\*[가-힣*]+/g, ' ')
+        .replace(/(?<!\d)([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{2,7})(?!\d)/g, ' ')
+        .replace(/[\[\]()|·:]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     function parseSinglePaymentChunk(chunkText, defaultYear, defaultDateStr, availableMethods) {
       const cleanedRaw = String(chunkText || '').replace(/\r/g, '').trim();
       if (!cleanedRaw) return null;
@@ -2419,29 +2472,19 @@
       // 취소/거절 문자 표시 확인
       const isCancel = /승인취소|결제취소|취소/.test(cleanedRaw);
 
-      // 1. 날짜 추출
-      let dateStr = defaultDateStr;
-      let m;
-      if ((m = cleanedRaw.match(/(20\d{2})[-./](\d{1,2})[-./](\d{1,2})/))) {
-        dateStr = `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
-      } else if ((m = cleanedRaw.match(/(?<!\d)(\d{1,2})[-./](\d{1,2})(?!\d)/))) {
-        const mm = Number(m[1]);
-        const dd = Number(m[2]);
-        if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
-          dateStr = `${defaultYear}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
-        }
-      } else if ((m = cleanedRaw.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/))) {
-        const mm = Number(m[1]);
-        const dd = Number(m[2]);
-        if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
-          dateStr = `${defaultYear}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
-        }
-      }
+      // 줄 단위 정제 ([Web발신] 및 누적/잔액/한도 줄 제외)
+      const rawLines = cleanedRaw
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l && !/^\[(?:web|웹)\s*발신\]$/i.test(l));
+      const contentLines = rawLines.filter(l => !/^(?:누적|잔액|한도)\s*[:：]?\s*[0-9,]+/i.test(l));
 
-      // 2. 금액 추출 (잔액/누적 뒤 금액 제외)
-      const withoutBalance = cleanedRaw
-        .replace(/(?:잔액|누적|한도)\s*[:：]?\s*[0-9,]+\s*원?/g, ' ')
-        .replace(/\d{1,2}:\d{2}(?::\d{2})?/g, ' ');
+      // 1. 날짜 추출 (날짜+가게명이 들어있는 줄 우선, 없으면 전체 텍스트)
+      const dateLine = contentLines.find(l => /(20\d{2}[-./]\d{1,2}[-./]\d{1,2})|((?<!\d)\d{1,2}[-./]\d{1,2}(?!\d))|(\d{1,2}\s*월\s*\d{1,2}\s*일)/.test(l));
+      const dateStr = extractDateFromText(dateLine || cleanedRaw, defaultYear, defaultDateStr);
+
+      // 2. 금액 추출 (카드 끝 4자리·잔액/누적·시간 제외)
+      const withoutBalance = stripCardNoiseForAmount(contentLines.join('\n'));
 
       let amount = 0;
       const wonMatches = [...withoutBalance.matchAll(/([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{2,})\s*원/g)];
@@ -2451,9 +2494,7 @@
         const strippedForNum = withoutBalance
           .replace(/20\d{2}[-./]\d{1,2}[-./]\d{1,2}/g, ' ')
           .replace(/(?<!\d)\d{1,2}[-./]\d{1,2}(?!\d)/g, ' ')
-          .replace(/\d{1,2}\s*월\s*\d{1,2}\s*일/g, ' ')
-          .replace(/\d+\*\d+\*?/g, ' ')
-          .replace(/\(\d{4}\)/g, ' ');
+          .replace(/\d{1,2}\s*월\s*\d{1,2}\s*일/g, ' ');
         const numMatches = [...strippedForNum.matchAll(/(?<!\d)([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{2,7})(?!\d)/g)];
         if (numMatches.length > 0) {
           amount = Number(numMatches[numMatches.length - 1][1].replace(/,/g, ''));
@@ -2469,26 +2510,33 @@
         type = '저축';
       }
 
-      // 4. 결제수단 & 카테고리 추론
+      // 4. 가게명(사용처) 추출:
+      // 멀티라인 카드 승인 문자(예: 1줄 삼성8508승인 이*섭 / 2줄 11,600원 일시불 / 3줄 12/26 11:48 버거킹용인동백점)에서는
+      // 헤더 줄을 제외하고 '날짜+시간+가게명' 줄에서 가게명을 우선 추출
+      let desc = '';
+      if (contentLines.length >= 2) {
+        const nonHeaderLines = contentLines.filter((l, idx) => !(idx === 0 && CARD_SMS_HEADER_RE.test(l)));
+        if (dateLine && !(contentLines[0] === dateLine && CARD_SMS_HEADER_RE.test(dateLine))) {
+          desc = cleanStoreDescription(dateLine);
+        }
+        if (!desc) {
+          for (let i = nonHeaderLines.length - 1; i >= 0; i--) {
+            const candidate = cleanStoreDescription(nonHeaderLines[i]);
+            if (candidate) {
+              desc = candidate;
+              break;
+            }
+          }
+        }
+      }
+      if (!desc) {
+        desc = cleanStoreDescription(withoutBalance);
+      }
+
+      // 5. 결제수단 & 카테고리 추론 (가게명이 추출된 경우 가게명 우선 + 전체 텍스트 보조)
       const method = inferPaymentMethodFromText(cleanedRaw, availableMethods);
       const catsForType = getCategoriesForType(type);
-      const category = inferCategoryFromText(cleanedRaw, type, catsForType);
-
-      // 5. 사용처(내용) 정리
-      let desc = withoutBalance
-        .replace(/\[(?:web|웹)\s*발신\]/gi, ' ')
-        .replace(/20\d{2}[-./]\d{1,2}[-./]\d{1,2}/g, ' ')
-        .replace(/(?<!\d)\d{1,2}[-./]\d{1,2}(?!\d)/g, ' ')
-        .replace(/\d{1,2}\s*월\s*\d{1,2}\s*일/g, ' ')
-        .replace(/([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{2,})\s*원/g, ' ')
-        .replace(/\(\d{4}\)|\d+\*\d+\*?/g, ' ')
-        .replace(/삼성카드\s*taptap\s*s?|삼성카드|우리카드|신한카드|국민카드|현대카드|롯데카드|하나카드|비씨카드|mg새마을금고|새마을금고|우리은행|카카오뱅크|신한은행|국민은행|토스뱅크|네이버페이|카카오페이|토스페이/gi, ' ')
-        .replace(/체크카드|신용카드|간편결제|계좌이체|현금/g, ' ')
-        .replace(/승인취소|결제취소|일시불|\d+개월|할부|승인|결제|출금|입금|이체|이용|완료|님|고객님|사용/g, ' ')
-        .replace(/(?<!\d)([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{2,7})(?!\d)/g, ' ')
-        .replace(/[\[\]()|·:]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+      const category = inferCategoryFromText(desc + ' ' + cleanedRaw, type, catsForType);
 
       if (!desc) desc = category || '결제 내역';
 
@@ -2513,23 +2561,53 @@
       const defaultYear = currentYear || today.getFullYear();
       const methods = getPaymentMethods();
 
-      // 1단계: [Web발신] 또는 빈 줄 기준으로 1차 블록 분리
-      let blocks = normalized
+      // 1단계: 빈 줄 2개 이상 또는 [Web발신] 기준 1차 분리 후,
+      // 카드 승인 헤더(예: '삼성8508승인 ...')가 빈 줄 없이 연속으로 붙은 경우도 개별 블록으로 분리
+      const initialBlocks = normalized
         .split(/\n{2,}|(?=\[(?:web|웹)\s*발신\])/i)
         .map(b => b.trim())
         .filter(Boolean);
 
-      // 2단계: 블록 내부에 여러 줄 각각 금액이 포함된 경우(간편 멀티라인/알림 리스트) 줄 단위 분리
+      const blocks = [];
+      initialBlocks.forEach(block => {
+        const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+        let current = [];
+        lines.forEach(line => {
+          const isWebTag = /^\[(?:web|웹)\s*발신\]$/i.test(line);
+          if (CARD_SMS_HEADER_RE.test(line) && current.some(l => !/^\[(?:web|웹)\s*발신\]$/i.test(l))) {
+            blocks.push(current.join('\n'));
+            current = [line];
+          } else if (!isWebTag || current.length === 0) {
+            current.push(line);
+          }
+        });
+        if (current.length > 0) blocks.push(current.join('\n'));
+      });
+
+      // 2단계: 카드 승인 멀티라인 문자는 절대 줄 분할하지 않고 1건으로 유지,
+      // 간편 수기 멀티라인('12/25 점심 9500\n12/26 주유 50000')만 줄 단위로 분할
       const chunks = [];
       blocks.forEach(block => {
         const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
-        const linesWithAmount = lines.filter(l => {
-          const clean = l.replace(/(?:잔액|누적|한도)\s*[:：]?\s*[0-9,]+\s*원?/g, '').replace(/\d{1,2}:\d{2}/g, '');
+        const nonWebLines = lines.filter(l => !/^\[(?:web|웹)\s*발신\]$/i.test(l));
+        const hasCardHeader = nonWebLines.length > 0 && CARD_SMS_HEADER_RE.test(nonWebLines[0]);
+
+        if (hasCardHeader) {
+          chunks.push(block);
+          return;
+        }
+
+        const linesWithAmount = nonWebLines.filter(l => {
+          if (/^(?:누적|잔액|한도)\s*[:：]?\s*[0-9,]+/i.test(l)) return false;
+          const clean = stripCardNoiseForAmount(l);
           return /([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{2,})\s*원/.test(clean)
-            || /(?<!\d)([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{3,7})(?!\d)/.test(clean.replace(/20\d{2}[-./]\d{1,2}[-./]\d{1,2}/g, '').replace(/\d{1,2}[-./]\d{1,2}/g, ''));
+            || /(?<!\d)([1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{3,7})(?!\d)/.test(
+              clean.replace(/20\d{2}[-./]\d{1,2}[-./]\d{1,2}/g, '').replace(/(?<!\d)\d{1,2}[-./]\d{1,2}(?!\d)/g, '')
+            );
         });
+
         if (linesWithAmount.length >= 2) {
-          lines.forEach(l => chunks.push(l));
+          nonWebLines.forEach(l => chunks.push(l));
         } else {
           chunks.push(block);
         }
@@ -2554,7 +2632,7 @@
 
     function fillBatchSampleText() {
       const m = String(currentMonth).padStart(2, '0');
-      const sample = `[Web발신]\n삼성카드 승인 ${m}/24 12:30 14,500원 일시불 스타벅스 강남점\n\n[Web발신]\nMG새마을금고 출금 ${m}/24 23,000원 배달의민족 잔액 450,000원\n\n${m}/25 주유소 50000 삼성카드`;
+      const sample = `삼성8508승인 이*섭\n11,600원 일시불\n${m}/26 11:48 버거킹용인동백점\n누적6,184,877원\n\n삼성8508승인 이*섭\n5,500원 일시불\n${m}/27 09:15 스타벅스동백점\n누적6,190,377원`;
       const ta = document.getElementById('batchRawText');
       if (ta) ta.value = sample;
       parseBatchInputText();
